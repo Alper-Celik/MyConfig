@@ -13,6 +13,7 @@
    "close_on_focus_loss": false,
    "pop_to_root_on_close": false,
    "escape_key_behavior": "close_window",
+   "favicon_service": "twenty",
    "keybinding": "vim",
    "font": {
       "rendering": "qt",
@@ -52,13 +53,22 @@
       "toggle-action-panel": "control+B"
    },
    "providers": {
+      "@LuggaPugga/vicinae-extension-port-killer-0": {
+         "entrypoints": {
+            "port-killer": {
+               "alias": "<a"
+            }
+         }
+      },
       "@c4n4m1/vicinae-extension-zoxide-recent-directories-0": {
          "preferences": {
-            "application": "kitty"
+            "application": "kitty",
+            "defaultFilter": "all",
+            "alternativeApplication": "org.kde.dolphin.desktop"
          },
          "entrypoints": {
             "recent-directories": {
-               "alias": "!z"
+               "alias": "<z"
             }
          }
       },
@@ -73,7 +83,7 @@
          },
          "entrypoints": {
             "scan-wifi": {
-               "alias": "!n"
+               "alias": "<n"
             }
          }
       },
@@ -108,7 +118,7 @@
                "alias": "!g"
             },
             "workflowRuns": {
-               "alias": "!r"
+               "alias": "<r"
             }
          }
       },
@@ -116,10 +126,34 @@
          "preferences": {
             "searchUrl": "https://search.nixos.org/backend/latest-48-nixos-unstable/_search",
             "homeManagerOptionsUrl": "https://home-manager-options.extranix.com/data/options-master.json"
+         },
+         "entrypoints": {
+            "packages": {
+               "alias": "<s"
+            }
+         }
+      },
+      "@leonkohli/vicinae-extension-process-manager-0": {
+         "preferences": {
+            "refresh-interval": "2000",
+            "sort-by-memory": false,
+            "show-system-processes": false,
+            "show-pid": true,
+            "show-path": true,
+            "search-in-paths": true,
+            "search-in-pid": true,
+            "close-window-after-kill": false,
+            "clear-search-after-kill": false,
+            "process-limit": "200"
+         },
+         "entrypoints": {
+            "processes": {
+               "alias": "<x"
+            }
          }
       },
       "@system7/vicinae-extension-keepassxc-0": {
-         "enabled": false,
+         "enabled": true,
          "preferences": {
             "database": "/home/alper/KeepassDB/Passwords.kdbx"
          }
@@ -210,7 +244,10 @@
       "wm": {
          "entrypoints": {
             "switch-windows": {
-               "alias": "!w"
+               "alias": "<w"
+            },
+            "toggle-fullscreen": {
+               "alias": "<f"
             }
          }
       }
