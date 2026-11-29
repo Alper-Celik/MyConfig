@@ -104,7 +104,7 @@ advisor:
   enabled: false
   maxNotesPerUpdate: 5
   syncBacklog: "5"
-  continueSeverity: nit
+  continueSeverity: concern
   reviewMode: turn
 theme:
   dark: titanium
@@ -125,3 +125,5 @@ emojiAutocomplete: false
 providers:
   autoThinkingMaxEffort: max
 colorBlindMode: false
+extensionRenderers:
+  assistantText: true
