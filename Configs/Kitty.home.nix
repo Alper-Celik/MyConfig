@@ -25,11 +25,12 @@
       shell = "zellij";
       # Background-only transparency (text stays opaque); niri's window rule
       # provides the blur behind it, matching zellij-terminal's opacity 0.9.
-      # zellij's carbonfox theme paints pane bodies with an explicit bg
-      # (#161616, selected #2a2a2a), which background_opacity does not affect,
-      # so those colors are made transparent here explicitly.
+      # Byte-verified (2026-11-30, pty capture of zellij 0.46): zellij pane
+      # bodies and nvim's cleared-Normal buffers emit DEFAULT background, so
+      # background_opacity alone makes them translucent. Zellij chrome and
+      # nvim statusline/floats paint explicit colors (#161616 etc.) and stay
+      # opaque, which is the intended "content-only transparency" look.
       background_opacity = "0.9";
-      transparent_background_colors = "#161616@0.9 #2a2a2a@0.9";
       # Sessions survive closing a kitty window, so never ask for
       # confirmation when closing.
       confirm_os_window_close = "0";
