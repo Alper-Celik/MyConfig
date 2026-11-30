@@ -30,7 +30,7 @@
       }
     }
   },
-  "niriLayoutGapsOverride": 20,
+  "niriLayoutGapsOverride": -1,
   "niriLayoutBorderSize": 1,
   "firstDayOfWeek": 1,
   "calendarBackend": "dankcal",
