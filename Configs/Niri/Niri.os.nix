@@ -1,6 +1,15 @@
 { pkgs, pkgs-unstable, ... }:
 {
   security.polkit.enable = true;
+  # The auth_admin_keep window is hardcoded (5 min) in polkitd's authority
+  # property default; shorten it to 1 min. Authority-wide: affects every
+  # *_keep action on the system.
+  security.polkit.package = pkgs.polkit.overrideAttrs (old: {
+    postPatch = (old.postPatch or "") + ''
+      substituteInPlace src/polkitbackend/polkitbackendinteractiveauthority.c \
+        --replace-fail "5 * 60, /* default to 5 minutes */" "60, /* default to 1 minute */"
+    '';
+  });
   services.graphical-desktop.enable = true;
 
   environment.systemPackages = with pkgs; [

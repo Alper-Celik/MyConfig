@@ -10,7 +10,6 @@
   ...
 }:
 {
-
   environment.systemPackages =
     with pkgs;
     with kdePackages;
@@ -42,7 +41,6 @@
       ## browsers
       #firefox moved to home manager
       chromium
-      vivaldi
       ## mail and chat
       thunderbird
       element-desktop
@@ -87,7 +85,6 @@
       wl-clipboard
       xclip
       libnotify
-
     ];
   programs.kclock.enable = true;
   programs.kdeconnect.enable = true;
@@ -105,12 +102,6 @@
     users = [ config.users.users.alper.name ];
   };
 
-  programs.wireshark = {
-    enable = true;
-    package = pkgs.wireshark;
-  };
-
-  users.users.alper.extraGroups = [ "wireshark" ];
   # needed for avaloniaui .net
   environment.sessionVariables.LD_LIBRARY_PATH = [
     "${pkgs.fontconfig.lib}/lib"

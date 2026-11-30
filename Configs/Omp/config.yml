@@ -102,7 +102,7 @@ bashInterceptor:
 isolation:
   backend: rcopy
 advisor:
-  enabled: true
+  enabled: false
   maxNotesPerUpdate: 5
   syncBacklog: "5"
   continueSeverity: concern
@@ -118,6 +118,7 @@ retry:
   fallbackChains:
     default:
       - opencode-go/deepseek-v4.1-flash
+      - openrouter/z-ai/glm-5.3-flash
   waitForUsageReset: false
 spelling:
   autocomplete: smollm
