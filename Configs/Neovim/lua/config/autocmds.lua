@@ -18,6 +18,10 @@ vim.keymap.set("n", "<MouseMove>", function()
   if vim.api.nvim_win_get_config(win).relative ~= "" then
     return
   end
+  -- don't move focus at all while a floating window has keyboard focus
+  if vim.api.nvim_win_get_config(vim.api.nvim_get_current_win()).relative ~= "" then
+    return
+  end
   vim.api.nvim_set_current_win(win)
 end)
 
