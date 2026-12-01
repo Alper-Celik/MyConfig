@@ -3,3 +3,17 @@ result
 .cache
 omp-secrets.draft.yaml
 target
+# DMS plugins: third-party clones live in the working tree but are reproducible
+# from Configs/DMS/plugins.lock.json via `dms plugins restore` (see DMS.home.nix
+# home.activation.dmsPluginRestore). Only local plugins are tracked.
+Configs/DMS/plugins/.repos/
+Configs/DMS/plugins/aiOverviewControl
+Configs/DMS/plugins/dankKDEConnect
+Configs/DMS/plugins/dankKDEConnect.meta
+Configs/DMS/plugins/dankPomodoroTimer
+Configs/DMS/plugins/dankPomodoroTimer.meta
+Configs/DMS/plugins/dankSoftwareDepot
+Configs/DMS/plugins/displayManager
+Configs/DMS/plugins/quickCapture
+Configs/DMS/plugins/quickCapture.meta
+Configs/DMS/plugins/unifiedTaskbar
