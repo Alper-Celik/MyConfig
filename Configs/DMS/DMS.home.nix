@@ -31,13 +31,12 @@ in
           fi
         done
       }
-      local missingPlugins
-      missingPlugins=$(_dmsMissingPlugins)
-      if [ -n "$missingPlugins" ]; then
+      _dms_missing_plugins=$(_dmsMissingPlugins)
+      if [ -n "$_dms_missing_plugins" ]; then
         if [ -n "''${DRY_RUN:-}" ]; then
-          echo "would restore DMS plugins:$missingPlugins" >&2
+          echo "would restore DMS plugins:$_dms_missing_plugins" >&2
         else
-          echo "restoring DMS plugins from lockfile:$missingPlugins" >&2
+          echo "restoring DMS plugins from lockfile:$_dms_missing_plugins" >&2
           ${inputs.dms.packages.${system}.default}/bin/dms plugins restore \
             || echo "warning: dms plugins restore failed, continuing" >&2
         fi
