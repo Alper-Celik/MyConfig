@@ -25,6 +25,14 @@ nou2f
 novideo
 noinput
 
+
+# === Raw btrfs subvolume mounts (filesystem-wide bypass) ===
+# /.btrfs-root/* and /persistent are the raw btrfs subvol mounts of this disk:
+# they expose the FULL filesystem (all of HOME incl. non-whitelisted paths,
+# /etc, the decky store) read-write and silently defeat every whitelist
+# above. Nothing inside the jail needs them.
+blacklist  /.btrfs-root
+blacklist  /persistent
 whitelist  ${HOME}/.agents
 whitelist  ${HOME}/.nuget
 whitelist  ${HOME}/.cache/opencode
