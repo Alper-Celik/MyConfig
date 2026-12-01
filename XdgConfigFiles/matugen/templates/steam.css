@@ -1,0 +1,111 @@
+/* Custom palette slot for the "Material You" Decky/CSSLoader theme
+ * (SuchMeme, themes_custom/Material You). The theme's "Color -> Custom Slot"
+ * patch injects this file into every Steam tab; it defines BOTH modes per
+ * variable, so it is valid regardless of the mode matugen was invoked with:
+ * `-light` tokens from `.light`, `-dark` from `.dark`. DMS regenerates it on
+ * every wallpaper/theme/mode change.
+ */
+
+:root {
+    /* light */
+    --md-sys-color-primary-light: {{colors.primary.light.hex}};
+    --md-sys-color-on-primary-light: {{colors.on_primary.light.hex}};
+    --md-sys-color-primary-container-light: {{colors.primary_container.light.hex}};
+    --md-sys-color-on-primary-container-light: {{colors.on_primary_container.light.hex}};
+    --md-sys-color-primary-fixed-light: {{colors.primary_fixed.light.hex}};
+    --md-sys-color-primary-fixed-dim-light: {{colors.primary_fixed_dim.light.hex}};
+    --md-sys-color-on-primary-fixed-light: {{colors.on_primary_fixed.light.hex}};
+    --md-sys-color-on-primary-fixed-variant-light: {{colors.on_primary_fixed_variant.light.hex}};
+    --md-sys-color-secondary-light: {{colors.secondary.light.hex}};
+    --md-sys-color-on-secondary-light: {{colors.on_secondary.light.hex}};
+    --md-sys-color-secondary-container-light: {{colors.secondary_container.light.hex}};
+    --md-sys-color-on-secondary-container-light: {{colors.on_secondary_container.light.hex}};
+    --md-sys-color-secondary-fixed-light: {{colors.secondary_fixed.light.hex}};
+    --md-sys-color-secondary-fixed-dim-light: {{colors.secondary_fixed_dim.light.hex}};
+    --md-sys-color-on-secondary-fixed-light: {{colors.on_secondary_fixed.light.hex}};
+    --md-sys-color-on-secondary-fixed-variant-light: {{colors.on_secondary_fixed_variant.light.hex}};
+    --md-sys-color-tertiary-light: {{colors.tertiary.light.hex}};
+    --md-sys-color-on-tertiary-light: {{colors.on_tertiary.light.hex}};
+    --md-sys-color-tertiary-container-light: {{colors.tertiary_container.light.hex}};
+    --md-sys-color-on-tertiary-container-light: {{colors.on_tertiary_container.light.hex}};
+    --md-sys-color-tertiary-fixed-light: {{colors.tertiary_fixed.light.hex}};
+    --md-sys-color-tertiary-fixed-dim-light: {{colors.tertiary_fixed_dim.light.hex}};
+    --md-sys-color-on-tertiary-fixed-light: {{colors.on_tertiary_fixed.light.hex}};
+    --md-sys-color-on-tertiary-fixed-variant-light: {{colors.on_tertiary_fixed_variant.light.hex}};
+    --md-sys-color-error-light: {{colors.error.light.hex}};
+    --md-sys-color-on-error-light: {{colors.on_error.light.hex}};
+    --md-sys-color-error-container-light: {{colors.error_container.light.hex}};
+    --md-sys-color-on-error-container-light: {{colors.on_error_container.light.hex}};
+    --md-sys-color-background-light: {{colors.background.light.hex}};
+    --md-sys-color-on-background-light: {{colors.on_background.light.hex}};
+    --md-sys-color-outline-light: {{colors.outline.light.hex}};
+    --md-sys-color-outline-variant-light: {{colors.outline_variant.light.hex}};
+    --md-sys-color-inverse-on-surface-light: {{colors.inverse_on_surface.light.hex}};
+    --md-sys-color-inverse-surface-light: {{colors.inverse_surface.light.hex}};
+    --md-sys-color-inverse-primary-light: {{colors.inverse_primary.light.hex}};
+    --md-sys-color-shadow-light: {{colors.shadow.light.hex}};
+    --md-sys-color-surface-tint-light: {{colors.surface_tint.light.hex}};
+    --md-sys-color-scrim-light: {{colors.scrim.light.hex}};
+    --md-sys-color-surface-light: {{colors.surface.light.hex}};
+    --md-sys-color-on-surface-light: {{colors.on_surface.light.hex}};
+    --md-sys-color-surface-variant-light: {{colors.surface_variant.light.hex}};
+    --md-sys-color-on-surface-variant-light: {{colors.on_surface_variant.light.hex}};
+    --md-sys-color-surface-container-highest-light: {{colors.surface_container_highest.light.hex}};
+    --md-sys-color-surface-container-high-light: {{colors.surface_container_high.light.hex}};
+    --md-sys-color-surface-container-light: {{colors.surface_container.light.hex}};
+    --md-sys-color-surface-container-low-light: {{colors.surface_container_low.light.hex}};
+    --md-sys-color-surface-container-lowest-light: {{colors.surface_container_lowest.light.hex}};
+    --md-sys-color-surface-dim-light: {{colors.surface_dim.light.hex}};
+    --md-sys-color-surface-bright-light: {{colors.surface_bright.light.hex}};
+
+    /* dark */
+    --md-sys-color-primary-dark: {{colors.primary.dark.hex}};
+    --md-sys-color-on-primary-dark: {{colors.on_primary.dark.hex}};
+    --md-sys-color-primary-container-dark: {{colors.primary_container.dark.hex}};
+    --md-sys-color-on-primary-container-dark: {{colors.on_primary_container.dark.hex}};
+    --md-sys-color-primary-fixed-dark: {{colors.primary_fixed.dark.hex}};
+    --md-sys-color-primary-fixed-dim-dark: {{colors.primary_fixed_dim.dark.hex}};
+    --md-sys-color-on-primary-fixed-dark: {{colors.on_primary_fixed.dark.hex}};
+    --md-sys-color-on-primary-fixed-variant-dark: {{colors.on_primary_fixed_variant.dark.hex}};
+    --md-sys-color-secondary-dark: {{colors.secondary.dark.hex}};
+    --md-sys-color-on-secondary-dark: {{colors.on_secondary.dark.hex}};
+    --md-sys-color-secondary-container-dark: {{colors.secondary_container.dark.hex}};
+    --md-sys-color-on-secondary-container-dark: {{colors.on_secondary_container.dark.hex}};
+    --md-sys-color-secondary-fixed-dark: {{colors.secondary_fixed.dark.hex}};
+    --md-sys-color-secondary-fixed-dim-dark: {{colors.secondary_fixed_dim.dark.hex}};
+    --md-sys-color-on-secondary-fixed-dark: {{colors.on_secondary_fixed.dark.hex}};
+    --md-sys-color-on-secondary-fixed-variant-dark: {{colors.on_secondary_fixed_variant.dark.hex}};
+    --md-sys-color-tertiary-dark: {{colors.tertiary.dark.hex}};
+    --md-sys-color-on-tertiary-dark: {{colors.on_tertiary.dark.hex}};
+    --md-sys-color-tertiary-container-dark: {{colors.tertiary_container.dark.hex}};
+    --md-sys-color-on-tertiary-container-dark: {{colors.on_tertiary_container.dark.hex}};
+    --md-sys-color-tertiary-fixed-dark: {{colors.tertiary_fixed.dark.hex}};
+    --md-sys-color-tertiary-fixed-dim-dark: {{colors.tertiary_fixed_dim.dark.hex}};
+    --md-sys-color-on-tertiary-fixed-dark: {{colors.on_tertiary_fixed.dark.hex}};
+    --md-sys-color-on-tertiary-fixed-variant-dark: {{colors.on_tertiary_fixed_variant.dark.hex}};
+    --md-sys-color-error-dark: {{colors.error.dark.hex}};
+    --md-sys-color-on-error-dark: {{colors.on_error.dark.hex}};
+    --md-sys-color-error-container-dark: {{colors.error_container.dark.hex}};
+    --md-sys-color-on-error-container-dark: {{colors.on_error_container.dark.hex}};
+    --md-sys-color-background-dark: {{colors.background.dark.hex}};
+    --md-sys-color-on-background-dark: {{colors.on_background.dark.hex}};
+    --md-sys-color-outline-dark: {{colors.outline.dark.hex}};
+    --md-sys-color-outline-variant-dark: {{colors.outline_variant.dark.hex}};
+    --md-sys-color-inverse-on-surface-dark: {{colors.inverse_on_surface.dark.hex}};
+    --md-sys-color-inverse-surface-dark: {{colors.inverse_surface.dark.hex}};
+    --md-sys-color-inverse-primary-dark: {{colors.inverse_primary.dark.hex}};
+    --md-sys-color-shadow-dark: {{colors.shadow.dark.hex}};
+    --md-sys-color-surface-tint-dark: {{colors.surface_tint.dark.hex}};
+    --md-sys-color-scrim-dark: {{colors.scrim.dark.hex}};
+    --md-sys-color-surface-dark: {{colors.surface.dark.hex}};
+    --md-sys-color-on-surface-dark: {{colors.on_surface.dark.hex}};
+    --md-sys-color-surface-variant-dark: {{colors.surface_variant.dark.hex}};
+    --md-sys-color-on-surface-variant-dark: {{colors.on_surface_variant.dark.hex}};
+    --md-sys-color-surface-container-highest-dark: {{colors.surface_container_highest.dark.hex}};
+    --md-sys-color-surface-container-high-dark: {{colors.surface_container_high.dark.hex}};
+    --md-sys-color-surface-container-dark: {{colors.surface_container.dark.hex}};
+    --md-sys-color-surface-container-low-dark: {{colors.surface_container_low.dark.hex}};
+    --md-sys-color-surface-container-lowest-dark: {{colors.surface_container_lowest.dark.hex}};
+    --md-sys-color-surface-dim-dark: {{colors.surface_dim.dark.hex}};
+    --md-sys-color-surface-bright-dark: {{colors.surface_bright.dark.hex}};
+}

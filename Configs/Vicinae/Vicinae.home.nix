@@ -48,28 +48,6 @@ in
     ];
   };
 
-  # Native messaging hosts for chromium: vicinae browser extension
-  # (web store id kcmipingpfbohfjckomimmahknoddnke) + KeePassXC browser integration.
-  # The nixpkgs vicinae package ships no etc/ manifests, so build the chromium
-  # one here (nix/vicinae.nix upstream does the same in its postInstall).
-  programs.chromium = {
-    enable = true;
-    package = null; # chromium itself comes from environment.systemPackages
-    nativeMessagingHosts =
-      [ pkgs.keepassxc ]
-      ++ lib.optional (config.programs.vicinae.package != null) (
-        pkgs.writeTextDir "etc/chromium/native-messaging-hosts/com.vicinae.vicinae.json" (
-          builtins.toJSON {
-            name = "com.vicinae.vicinae";
-            description = "Vicinae Native Messaging Host";
-            path = "${config.programs.vicinae.package}/libexec/vicinae/vicinae-browser-link";
-            type = "stdio";
-            allowed_origins = [ "chrome-extension://kcmipingpfbohfjckomimmahknoddnke/" ];
-          }
-        )
-      );
-  };
-
   xdg.configFile."vicinae".source = outOfStrore ".";
 
 }

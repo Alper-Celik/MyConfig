@@ -49,6 +49,12 @@
     };
 
     extraConfig = ''
+      # DMS matugen theme (matugenTemplateKitty is on by default in DMS):
+      # the shell regenerates ~/.config/kitty/dank-theme.conf on every wallpaper
+      # or theme change; kitty live-reloads includes. Only colors/cursor are set
+      # there, so background_opacity above is untouched.
+      include dank-theme.conf
+
 
 
       # Font size. On the Turkish-Q layout '+' is Shift+4 and '=' is Shift+0, so bind the

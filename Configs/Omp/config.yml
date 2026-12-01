@@ -108,7 +108,12 @@ advisor:
   continueSeverity: concern
   reviewMode: turn
 theme:
-  dark: titanium
+  # DMS matugen writes ~/.omp/agent/themes/dms-omp.json (XdgConfigFiles/matugen/
+  # templates/omp.json). Both keys point at it because the theme file's
+  # `.default` colors already follow DMS's current light/dark mode; restart omp
+  # after a DMS mode switch to pick up the regenerated palette.
+  dark: dms-omp
+  light: dms-omp
 followUpMode: all
 cycleOrder:
   - smol

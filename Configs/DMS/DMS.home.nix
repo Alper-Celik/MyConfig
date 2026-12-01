@@ -17,6 +17,15 @@ in
   # dms-shell 2.0 reads ~/.config/dms; linking there directly keeps the repo live and
   # avoids the shell's own legacy-DankMaterialShell migration creating a second symlink.
   xdg.configFile.dms.source = outOfStrore ".";
+  # DMS treats a gtk.css carrying this import as opted in to its matugen
+  # theming: it regenerates dank-colors.css on every theme switch, keeps
+  # adw-gtk3 / the GNOME accent color in sync and never rewrites the symlink.
+  xdg.configFile."gtk-3.0/gtk.css".text = ''
+    @import url("dank-colors.css");
+  '';
+  xdg.configFile."gtk-4.0/gtk.css".text = ''
+    @import url("dank-colors.css");
+  '';
   # Third-party plugins are NOT vendored in git: plugins.lock.json pins repo+commit
   # and DMS's `plugins restore` re-clones them. Keep the working tree in sync on
   # every activation, but only when a locked plugin is missing so steady-state

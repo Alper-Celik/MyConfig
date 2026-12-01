@@ -24,10 +24,10 @@
    },
    "theme": {
       "light": {
-         "name": "catppuccin-frappe"
+         "name": "dms-matugen"
       },
       "dark": {
-         "name": "tokyo-night-storm"
+         "name": "dms-matugen"
       }
    },
    "telemetry": {

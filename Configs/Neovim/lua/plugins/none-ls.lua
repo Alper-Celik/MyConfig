@@ -8,6 +8,7 @@ return {
         nls.builtins.diagnostics.deadnix,
         nls.builtins.diagnostics.cmake_lint,
         nls.builtins.formatting.nixfmt,
+        nls.builtins.formatting.prettier,
       })
       opts.sources = vim.tbl_filter(function(x)
         local function list_contains(list, element)

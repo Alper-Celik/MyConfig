@@ -13,9 +13,22 @@
     zbar
     tesseract
     img2pdf
+    adw-gtk3 # DMS GTK theming patches a copy of this with matugen colors
 
     pulseaudio # for pactl for bluetooth codec changing in dms
+    # plasma-apply-colorscheme: DMS flips DankMatugen/DankMatugenDark through it
+    kdePackages.plasma-workspace
   ];
+
+  # Qt apps use the KDE platform theme with Breeze, whose colors come from DMS's
+  # kcolorscheme matugen template (~/.local/share/color-schemes/DankMatugen*.colors).
+  # Bootstrap once after rebuild: `plasma-apply-colorscheme DankMatugenDark`;
+  # DMS then follows mode switches on its own.
+  qt = {
+    enable = true;
+    platformTheme = "kde";
+    style = "breeze";
+  };
 
   programs.dms-shell = {
     enable = true;

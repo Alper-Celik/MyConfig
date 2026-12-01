@@ -1,6 +1,6 @@
 {
-  "currentThemeName": "custom",
-  "currentThemeCategory": "custom",
+  "currentThemeName": "dynamic",
+  "currentThemeCategory": "dynamic",
   "customThemeFile": "/home/alper/.config/dms/themes/oxocarbon/theme.json",
   "registryThemeVariants": {
     "oxocarbon": "pink",
@@ -209,7 +209,7 @@
       "w": 5,
       "h": 1,
       "instanceId": "mvletqdhbjh4q69brd86p1sxek1t7",
-      "deviceName": "software:DP-2",
+      "deviceName": "backlight:amdgpu_bl0",
       "col": 3,
       "row": 13.5
     },
@@ -218,6 +218,15 @@
       "enabled": true,
       "w": 4,
       "h": 1
+    },
+    {
+      "id": "brightnessSlider",
+      "enabled": true,
+      "w": 4,
+      "h": 1,
+      "small": true,
+      "instanceId": "mx51w8uuoquqasbw25vpno5txggjs",
+      "deviceName": ""
     }
   ],
   "audioWheelScrollAmount": -5,
@@ -239,7 +248,7 @@
   "dankLauncherV2BorderEnabled": true,
   "dankLauncherV2BorderColor": "outline",
   "dankLauncherV2IncludeFoldersInAll": true,
-  "launcherStyle": "spotlight",
+  "launcherStyle": "full",
   "dashTabs": [
     {
       "id": "overview",
@@ -375,14 +384,6 @@
           "launcherLogoMode": "os"
         },
         {
-          "id": "unifiedTaskbar",
-          "enabled": false
-        },
-        {
-          "id": "dankPomodoroTimer",
-          "enabled": false
-        },
-        {
           "id": "workspaceSwitcher",
           "enabled": true,
           "showWorkspaceApps": true,
@@ -405,6 +406,14 @@
           "id": "music",
           "enabled": true,
           "mediaSize": 1
+        },
+        {
+          "id": "dankCalendarAgenda",
+          "enabled": true
+        },
+        {
+          "id": "weather",
+          "enabled": true
         }
       ],
       "centerWidgets": [
@@ -451,10 +460,6 @@
         {
           "id": "dankKDEConnect",
           "enabled": true
-        },
-        {
-          "id": "dankscale",
-          "enabled": false
         },
         {
           "id": "diskUsage",
@@ -582,7 +587,7 @@
         },
         {
           "id": "media",
-          "enabled": false
+          "enabled": true
         },
         {
           "id": "clock",
@@ -928,7 +933,7 @@
     "niri"
   ],
   "osdWorkspaceEnabled": false,
-  "popupTransparency": 0.3,
+  "popupTransparency": 1,
   "foregroundLayerTransparency": 0.32,
   "blurLayerOutlineOpacity": 0.12,
   "blurBorderOpacity": 1,
@@ -1182,5 +1187,26 @@
         "syncPositionAcrossScreens": true
       }
     }
-  ]
+  ],
+  "matugenScheme": "scheme-expressive",
+  "matugenSpec": "2025",
+  "matugenTemplateNeovim": true,
+  "matugenTemplateNeovimSettings": {
+    "dark": {
+      "baseTheme": "catppuccin",
+      "harmony": 0.5
+    },
+    "light": {
+      "baseTheme": "catppuccin-latte",
+      "harmony": 0.5
+    }
+  },
+  "matugenSourceMode": "colorful",
+  "matugenSeedColor": "",
+  "matugenContrast": 0,
+  "matugenSmartMode": false,
+  "matugenTemplateFirefox": true,
+  "matugenTemplatePywalfox": true,
+  "matugenTemplateKitty": true,
+  "matugenTemplateNeovimSetBackground": true
 }

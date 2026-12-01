@@ -1,0 +1,39 @@
+// Zellij legacy-palette theme built from the DMS matugen palette.
+// `.default` variants follow DMS's dark/light mode, so DMS stays
+// authoritative: on a mode switch it regenerates this file and zellij
+// live-reloads it (themes dir is watched without a restart).
+themes {
+    matugen {
+        fg "#d3e8ff"
+        bg "#040f1a"
+        black "#040f1a"
+        red "#ff729e"
+        green "#7ffe8e"
+        yellow "#fff672"
+        blue "#7fc3f1"
+        magenta "#0c587b"
+        cyan "#9ad6fe"
+        white "#effaff"
+        orange "#ffb5eb"
+        // Zellij 0.46 has no flat bright_* theme slots: the 16 ANSI colours
+        // live in a terminal_colors table (fixed names, no orange/bright_orange).
+        terminal_colors {
+            black "#040f1a"
+            red "#ff729e"
+            green "#7ffe8e"
+            yellow "#fff672"
+            blue "#7fc3f1"
+            magenta "#0c587b"
+            cyan "#9ad6fe"
+            white "#effaff"
+            bright_black "#393f41"
+            bright_red "#ff9fbd"
+            bright_green "#a5ffb0"
+            bright_yellow "#fff9a5"
+            bright_blue "#a9dcff"
+            bright_magenta "#b8e2ff"
+            bright_cyan "#d1ecff"
+            bright_white "#f8fcff"
+        }
+    }
+}
