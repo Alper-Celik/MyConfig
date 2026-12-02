@@ -17,3 +17,9 @@ Configs/DMS/plugins/displayManager
 Configs/DMS/plugins/quickCapture
 Configs/DMS/plugins/quickCapture.meta
 Configs/DMS/plugins/unifiedTaskbar
+# DMS matugen-generated theme outputs (regenerated on every theme switch,
+# symlinked into ~/.config via out-of-store links). Outputs stay untracked.
+Configs/DMS/firefox.css
+Configs/Neovim/colors/dms.lua
+XdgConfigFiles/zellij/themes/matugen.kdl
+Configs/Niri/dms/colors.kdl

@@ -5,11 +5,6 @@
       "repo": "https://github.com/bernardopg/AiOverviewControl",
       "commit": "15b29f6f5239c4caa1ae8c0eabb528c33898387c"
     },
-    "dankKDEConnect": {
-      "repo": "https://github.com/duxlabs-dev/dux-plugins",
-      "path": "DankKDEConnect",
-      "commit": "7a964dad725964550734e43dbbcf88c72829d847"
-    },
     "dankPomodoroTimer": {
       "repo": "https://github.com/AvengeMedia/dms-plugins",
       "path": "DankPomodoroTimer",
