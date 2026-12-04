@@ -3,8 +3,9 @@
 # Single mode-aware file: every color uses `.default` tokens and the
 # `[meta]` variant/inherits follow matugen's `{{mode}}`, so the file always
 # matches the mode DMS invoked matugen with (DMS regenerates on every
-# wallpaper/theme/mode change, before it pulses the color scheme Vicinae
-# reacts to). Vicinae watches ~/.local/share/vicinae/themes and hot-reloads.
+# wallpaper/theme/mode change). Vicinae does not reliably re-apply a
+# rewritten active theme on its own: the dmsvicinae template's post_hook
+# runs `vicinae theme set dms-matugen` after every regen.
 #
 # The theme ID is the filename (`dms-matugen`); settings.json references it
 # as BOTH theme.dark.name and theme.light.name. Based on Vicinae's official

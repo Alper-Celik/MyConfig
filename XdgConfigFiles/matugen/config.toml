@@ -5,10 +5,13 @@
 
 # Zellij theme generated from the matugen palette. Output goes through the
 # ~/.config/zellij symlink into this repo (XdgConfigFiles/zellij/themes),
-# like DMS's generated nvim files. Zellij live-reloads theme files.
+# like DMS's generated nvim files. Zellij 0.46 does NOT watch themes/*.kdl:
+# running sessions reload the theme only when config.kdl itself changes
+# (zellij-org/zellij#5085), so the post_hook touches it after every regen.
 [templates.dmszellij]
 input_path = '/home/alper/.config/matugen/templates/zellij.kdl'
 output_path = '/home/alper/.config/zellij/themes/matugen.kdl'
+post_hook = 'touch /home/alper/.config/zellij/config.kdl'
 
 
 # omp TUI theme generated from the matugen palette. omp loads custom themes
@@ -29,11 +32,15 @@ output_path = '/home/alper/Notes/.obsidian/snippets/dms-matugen.css'
 
 # Vicinae theme from the matugen palette, one mode-aware file: `.default`
 # tokens plus `{{mode}}` for the [meta] variant/inherits, so DMS's per-mode
-# regenerations keep it valid. Output lands in the dir Vicinae watches;
-# theme ID is the filename (settings.json references it for both modes).
+# regenerations keep it valid. Theme ID is the filename (settings.json
+# references it for both modes). Vicinae does not reliably re-apply a
+# rewritten active theme on its own, so the post_hook re-applies it after
+# every regen (official pattern from docs.vicinae.com/theming/matugen);
+# the hook runs from DMS's matugen, whose PATH includes ~/.nix-profile/bin.
 [templates.dmsvicinae]
 input_path = '/home/alper/.config/matugen/templates/vicinae.toml'
 output_path = '/home/alper/.local/share/vicinae/themes/dms-matugen.toml'
+post_hook = 'vicinae theme set dms-matugen'
 
 # Steam Big Picture "Material You" Decky/CSSLoader theme palette. Writes the
 # theme's Custom Slot (both light and dark M3 tokens, mode-static) into the
