@@ -5,7 +5,7 @@
 providers:
   openrouter:
     baseUrl: https://openrouter.ai/api/v1
-    apiKey: "!/home/alper/.omp/agent/openrouter-key.sh"
+    apiKey: "!/home/alper/.omp/agent/omp-secrets.sh OPENROUTER_API_KEY"
     models:
       - id: "@preset/llm-flash"
         api: openai-completions
@@ -23,7 +23,7 @@ providers:
         maxTokens: 944128
   hermes:
     baseUrl: https://hermes-api.lab.alper-celik.dev/v1
-    apiKey: "!/home/alper/.omp/agent/hermes-key.sh"
+    apiKey: "!/home/alper/.omp/agent/omp-secrets.sh HERMES_API_KEY"
     models:
       - id: hermes-agent
         api: openai-completions

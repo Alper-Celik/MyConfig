@@ -47,6 +47,11 @@ whitelist  ${HOME}/.local/state/opencode
 whitelist  ${HOME}/.local/share/direnv/allow
 whitelist  ${HOME}/.omp
 whitelist  ${HOME}/MyConfig
+# omp's sops .env template (Configs/Omp/Omp.home.nix): a symlink into the
+# $XDG_RUNTIME_DIR sops tmpfs — whitelisting it bind-mounts the resolved
+# real file in, raw secrets stay outside the jail.
+whitelist  ${HOME}/.omp/agent/omp-secrets.env
+whitelist  ${HOME}/.omp/agent/ssh/hermes-mcp
 
 # === Android SDK, AVDs and the emulator ===
 # The SDK and the system images are gigabytes, so they live on the roomy volume

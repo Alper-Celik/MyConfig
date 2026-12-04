@@ -35,8 +35,6 @@
       "args": [
         "-F",
         "/home/alper/.omp/agent/ssh/config",
-        "-i",
-        "/home/alper/.omp/agent/ssh/hermes-mcp",
         "-o",
         "BatchMode=yes",
         "hermes-mcp"

@@ -44,7 +44,7 @@ When the prompt is scoped and decisive ("just do it", "add X", "convert these to
 
 ## Offloading work to the Hermes agent
 
-- Hermes runs server-side on hetzner-server-1 as an OpenAI-compatible API: `https://hermes-api.lab.alper-celik.dev/v1`, model `hermes-agent`, key via `bash ~/.omp/agent/hermes-key.sh` (also registered as omp provider `hermes`, so `task` subagents can use `model: "hermes/hermes-agent"`).
+- Hermes runs server-side on hetzner-server-1 as an OpenAI-compatible API: `https://hermes-api.lab.alper-celik.dev/v1`, model `hermes-agent`, key via `bash ~/.omp/agent/omp-secrets.sh HERMES_API_KEY` (also registered as omp provider `hermes`, so `task` subagents can use `model: "hermes/hermes-agent"`).
 - Use it when a task belongs on the always-on server, or as a more relaxed test surface: Hermes runs as its own user with a wider sandbox than this agent's firejail (network, nix daemon, system paths) — good for tests this sandbox cannot run.
 
 ## Hermes offload — verified behavior

@@ -10,9 +10,10 @@ set -eu
 
 # gh / GitHub auth for both the native github tool and shell `gh`: sandbox.profile does not
 # whitelist ~/.config/gh, so the CLI cannot read its own credential store inside the jail —
-# the sops-managed PAT is passed by env instead.
+# the sops-rendered PAT is passed by env instead (Configs/Omp/Omp.home.nix template).
 # gh spawns (native tool) inherit process.env, so this covers both paths.
-GH_TOKEN=$(cat "${HOME:-/home/alper}/.omp/agent/secrets/github-mcp-authorization")
+. "${HOME:-/home/alper}/.omp/agent/omp-secrets.env"
+GH_TOKEN=$GITHUB_TOKEN
 export GH_TOKEN
 
 # git identity for agent-authored commits: ~/.gitconfig is not visible inside the jail either,

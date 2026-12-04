@@ -1,6 +1,7 @@
 {
   inputs,
   config,
+  lib,
   my-lib,
   specialArgs,
   ...
@@ -9,39 +10,6 @@ let
   current-dir = "Configs/Omp";
   outOfStrore =
     x: config.lib.file.mkOutOfStoreSymlink (my-lib.maybeOutOfStore specialArgs current-dir x);
-
-  # sops secrets (MyConfigSecrets): keys under `omp:` —
-  # omp/openrouter_api_key, omp/hermes_api_key, omp/hermes_mcp_ssh_private_key,
-  # omp/github_mcp_authorization (historical name: one GitHub PAT, now consumed as GH_TOKEN by
-  # Configs/scripts/omp-sandboxed for the native github tool and shell gh).
-  # The decrypted openrouter/hermes keys are read by the key scripts in this
-  # directory, which models.yml references through its `apiKey: "!script"`
-  # hooks; the ssh key is installed straight into the omp state dir.
-  # Paths deliberately live under ~/.omp/agent instead of /run/user — the
-  # omp agent's firejail sandbox whitelists ${HOME}/.omp, so it can read its
-  # own secrets; the parent dir is 0700 and the files 0600.
-  sopsSecrets = {
-    omp-openrouter-api-key = {
-      key = "omp/openrouter_api_key";
-      mode = "0600";
-      path = ".omp/agent/secrets/openrouter-api-key";
-    };
-    omp-hermes-api-key = {
-      key = "omp/hermes_api_key";
-      mode = "0600";
-      path = ".omp/agent/secrets/hermes-api-key";
-    };
-    omp-hermes-mcp-ssh-key = {
-      key = "omp/hermes_mcp_ssh_private_key";
-      mode = "0600";
-      path = ".omp/agent/ssh/hermes-mcp";
-    };
-    omp-github-mcp-authorization = {
-      key = "omp/github_mcp_authorization";
-      mode = "0600";
-      path = ".omp/agent/secrets/github-mcp-authorization";
-    };
-  };
 in
 {
   imports = [ inputs.sops-nix.homeManagerModules.sops ];
@@ -50,13 +18,37 @@ in
     defaultSopsFile = "${inputs.MyConfigSecrets}/secrets/secrets.yaml";
     # user age key, symlinked from the system sops secret by Secrets.os.nix
     age.keyFile = "${config.xdg.configHome}/sops/age/keys.txt";
-    # Keep the whole decrypt chain under ~/.omp/agent — the omp agent's
-    # firejail sandbox whitelists ${HOME}/.omp, so the secrets are readable
-    # there and nowhere else needs opening up. defaultSecretsMountPoint holds
-    # the tmpfs generations defaultSymlinkPath/<name> symlink into.
-    defaultSymlinkPath = "${config.home.homeDirectory}/.omp/agent/secrets";
-    defaultSecretsMountPoint = "${config.home.homeDirectory}/.omp/agent/.sops-generations";
-    secrets = sopsSecrets;
+    # secrets (MyConfigSecrets), keys under `omp:` — decrypted to the sops-nix
+    # defaults (~/.config/sops-nix/secrets → $XDG_RUNTIME_DIR/secrets.d tmpfs,
+    # re-rendered at login by the sops-nix user service): no plaintext lands
+    # under ~/.omp, the raw secrets stay invisible to the omp sandbox.
+    secrets = {
+      omp-openrouter-api-key.key = "omp/openrouter_api_key";
+      omp-hermes-api-key.key = "omp/hermes_api_key";
+      # sops key keeps the historical name github_mcp_authorization (one PAT)
+      omp-github-token.key = "omp/github_mcp_authorization";
+      omp-hermes-mcp-ssh-key.key = "omp/hermes_mcp_ssh_private_key";
+    };
+    # every omp-* secret rendered into one env file — the only secret-bearing
+    # file the sandbox sees (whitelisted in sandbox.profile); secret name →
+    # env var: omp-openrouter-api-key → OPENROUTER_API_KEY
+    templates.omp-secrets = {
+      path = "${config.home.homeDirectory}/.omp/agent/omp-secrets.env";
+      mode = "0400";
+      content = lib.concatStrings (
+        lib.mapAttrsToList (
+          name: ph:
+          "${lib.toUpper (lib.replaceStrings [ "-" ] [ "_" ] (lib.removePrefix "omp-" name))}='${ph}'\n"
+        ) (lib.filterAttrs (name: _: lib.hasPrefix "omp-" name) config.sops.placeholder)
+      );
+    };
+
+    # ssh identity for mcp.json's hermes-mcp — a file ssh reads directly
+    templates.omp-hermes-mcp-ssh-key = {
+      path = "${config.home.homeDirectory}/.omp/agent/ssh/hermes-mcp";
+      mode = "0600";
+      content = config.sops.placeholder.omp-hermes-mcp-ssh-key;
+    };
   };
 
   # omp (llm.omp) reads its config from ~/.omp/agent. The declarative files
@@ -74,23 +66,15 @@ in
   home.file.".omp/agent/extensions/dart-fence-alias.ts".source = ./extensions/dart-fence-alias.ts;
   home.file.".omp/agent/extensions/discuss.ts".source = ./extensions/discuss.ts;
 
-  # key hooks referenced by models.yml (paths are load-bearing there).
-  # .text instead of out-of-store symlinks: the executable flag makes HM copy
-  # the source, and cp would dereference an out-of-store symlink to /home
-  # inside the build sandbox. Content is a stable one-liner per script.
-  home.file.".omp/agent/openrouter-key.sh" = {
+  # prints one key from the env template above (models.yml `!script` hooks);
+  # no literal secrets in it
+  home.file.".omp/agent/omp-secrets.sh" = {
     text = ''
       #!/bin/sh
-      # Prints the OpenRouter API key for omp (sops-decrypted, Configs/Omp).
-      cat "$HOME/.omp/agent/secrets/openrouter-api-key"
-    '';
-    executable = true;
-  };
-  home.file.".omp/agent/hermes-key.sh" = {
-    text = ''
-      #!/bin/sh
-      # Prints the Hermes gateway API key for omp (sops-decrypted, Configs/Omp).
-      cat "$HOME/.omp/agent/secrets/hermes-api-key"
+      # usage: omp-secrets.sh <ENV_VAR>
+      set -eu
+      . "$HOME/.omp/agent/omp-secrets.env"
+      eval "printf '%s' \"\$\{''${1}\}\""
     '';
     executable = true;
   };
