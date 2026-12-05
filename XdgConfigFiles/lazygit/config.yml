@@ -1,0 +1,7 @@
+# delta renders all diffs (lazygit 0.66+ renderer config; docs/Custom_DiffRenderers.md)
+git:
+  diffRenderers:
+    - name: delta
+      type: stdinFilter
+      colorArg: always
+      command: delta --dark --paging=never --side-by-side

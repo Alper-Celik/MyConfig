@@ -34,73 +34,37 @@ return {
   },
 
   -- ai generated start
+  -- open lazygit in a new tab (jjui instead when inside a jj repo)
   {
-    "NeogitOrg/neogit",
-    cmd = "Neogit",
-    dependencies = {
-      "nvim-lua/plenary.nvim",
-      "sindrets/diffview.nvim",
-    },
+    "folke/snacks.nvim",
     keys = {
-      -- take over LazyVim's lazygit bindings
       {
         "<leader>gg",
         function()
-          require("neogit").open({ cwd = LazyVim.root.git() })
+          vim.cmd("tabnew")
+          local jj_root = vim.fs.root(0, ".jj")
+          local root = jj_root or LazyVim.root.git()
+          if jj_root then
+            Snacks.terminal({ "jjui" }, { cwd = root, win = { position = "current" } })
+          else
+            Snacks.lazygit({ cwd = root, win = { position = "current" } })
+          end
         end,
-        desc = "Neogit (Root Dir)",
+        desc = "Lazygit/jjui (Root Dir)",
       },
       {
         "<leader>gG",
         function()
-          require("neogit").open()
+          vim.cmd("tabnew")
+          if vim.fs.root(vim.uv.cwd(), ".jj") then
+            Snacks.terminal({ "jjui" }, { win = { position = "current" } })
+          else
+            Snacks.lazygit({ win = { position = "current" } })
+          end
         end,
-        desc = "Neogit (cwd)",
-      },
-      {
-        "<leader>gl",
-        function()
-          require("neogit").open({ "log", cwd = LazyVim.root.git() })
-        end,
-        desc = "Neogit Log (Root Dir)",
-      },
-      {
-        "<leader>gL",
-        function()
-          require("neogit").open({ "log" })
-        end,
-        desc = "Neogit Log (cwd)",
-      },
-      {
-        "<leader>gc",
-        function()
-          require("neogit").open({ "commit", cwd = LazyVim.root.git() })
-        end,
-        desc = "Neogit Commit Popup (Root Dir)",
-      },
-      {
-        "<leader>gZ",
-        function()
-          require("neogit").open({ "stash", cwd = LazyVim.root.git() })
-        end,
-        desc = "Neogit Stash Popup (Root Dir)",
-      },
-      {
-        "<leader>gf",
-        function()
-          vim.api.nvim_cmd({ cmd = "DiffviewFileHistory", args = { vim.fn.expand("%:p") } }, {})
-        end,
-        desc = "File History (Diffview)",
-      },
-      {
-        "<leader>gr",
-        function()
-          require("neogit").action("log", "reflog_head")()
-        end,
-        desc = "Neogit Reflog (HEAD)",
+        desc = "Lazygit/jjui (cwd)",
       },
     },
-    opts = {},
   },
   -- ai generated end
 }

@@ -53,6 +53,7 @@ let
     fava
 
     lazygit
+    delta # git-delta diff pager
   ];
 in
 {

@@ -95,7 +95,11 @@ in
       # version controll
       git
       lazygit
+      jujutsu # jj VCS
+      jjui # lazygit-style TUI for jj
+      delta # git-delta diff pager
       git-lfs
+      hunk # review-first diff viewer TUI
       gh # github cli
       wrangler
       forgejo-cli
