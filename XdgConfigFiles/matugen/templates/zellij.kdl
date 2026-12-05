@@ -1,20 +1,133 @@
-// Zellij legacy-palette theme built from the DMS matugen palette.
-// `.default` variants follow DMS's dark/light mode, so DMS stays
-// authoritative: on a mode switch it regenerates this file and zellij
-// live-reloads it (themes dir is watched without a restart).
+// Zellij theme built from the DMS matugen palette, in zellij 0.46's full
+// "styled" theme format (zellij-utils/src/data.rs Styling). `.default`
+// variants follow DMS's dark/light mode: on a mode switch DMS regenerates
+// this file and running sessions live-reload it via the post_hook touch of
+// config.kdl (zellij 0.46 does not watch the themes dir on its own).
+//
+// Every style table is declared: zellij falls back to its built-in
+// DEFAULT_STYLES for any table a new-style theme omits, and a partial theme
+// would lose the palette look. The mappings below reproduce the
+// `From<Palette> for Styling` derivation the old legacy-palette template
+// relied on (so the chrome look is unchanged), EXCEPT the selection
+// styles: the derivation paints text_selected/table_cell_selected/
+// list_selected with the normal pane background (selections are
+// invisible). They now use primary_container, matching DMS's other
+// terminal templates (ghostty, foot, wezterm, alacritty). Bare `0`
+// entries are EightBit(0), zellij's "no paint" color, reproducing the
+// derivation's unset slots.
 themes {
     matugen {
-        fg "{{colors.on_surface.default.hex}}"
-        bg "{{colors.background.default.hex}}"
-        black "{{dank16.color0.default.hex}}"
-        red "{{dank16.color1.default.hex}}"
-        green "{{dank16.color2.default.hex}}"
-        yellow "{{dank16.color3.default.hex}}"
-        blue "{{dank16.color4.default.hex}}"
-        magenta "{{dank16.color5.default.hex}}"
-        cyan "{{dank16.color6.default.hex}}"
-        white "{{dank16.color7.default.hex}}"
-        orange "{{colors.tertiary.default.hex}}"
+        text_unselected {
+            base "{{colors.on_surface.default.hex}}"
+            background "{{colors.background.default.hex}}"
+            emphasis_0 "{{colors.tertiary.default.hex}}"
+            emphasis_1 "{{dank16.color6.default.hex}}"
+            emphasis_2 "{{dank16.color2.default.hex}}"
+            emphasis_3 "{{dank16.color5.default.hex}}"
+        }
+        text_selected {
+            base "{{colors.on_surface.default.hex}}"
+            background "{{colors.primary_container.default.hex}}"
+            emphasis_0 "{{colors.tertiary.default.hex}}"
+            emphasis_1 "{{dank16.color6.default.hex}}"
+            emphasis_2 "{{dank16.color2.default.hex}}"
+            emphasis_3 "{{dank16.color5.default.hex}}"
+        }
+        ribbon_unselected {
+            base "{{dank16.color0.default.hex}}"
+            background "{{colors.on_surface.default.hex}}"
+            emphasis_0 "{{dank16.color1.default.hex}}"
+            emphasis_1 "{{dank16.color7.default.hex}}"
+            emphasis_2 "{{dank16.color4.default.hex}}"
+            emphasis_3 "{{dank16.color5.default.hex}}"
+        }
+        ribbon_selected {
+            base "{{dank16.color0.default.hex}}"
+            background "{{dank16.color2.default.hex}}"
+            emphasis_0 "{{dank16.color1.default.hex}}"
+            emphasis_1 "{{colors.tertiary.default.hex}}"
+            emphasis_2 "{{dank16.color5.default.hex}}"
+            emphasis_3 "{{dank16.color4.default.hex}}"
+        }
+        table_title {
+            base "{{dank16.color2.default.hex}}"
+            emphasis_0 "{{colors.tertiary.default.hex}}"
+            emphasis_1 "{{dank16.color6.default.hex}}"
+            emphasis_2 "{{dank16.color2.default.hex}}"
+            emphasis_3 "{{dank16.color5.default.hex}}"
+        }
+        table_cell_unselected {
+            base "{{colors.on_surface.default.hex}}"
+            background "{{colors.background.default.hex}}"
+            emphasis_0 "{{colors.tertiary.default.hex}}"
+            emphasis_1 "{{dank16.color6.default.hex}}"
+            emphasis_2 "{{dank16.color2.default.hex}}"
+            emphasis_3 "{{dank16.color5.default.hex}}"
+        }
+        table_cell_selected {
+            base "{{colors.on_surface.default.hex}}"
+            background "{{colors.primary_container.default.hex}}"
+            emphasis_0 "{{colors.tertiary.default.hex}}"
+            emphasis_1 "{{dank16.color6.default.hex}}"
+            emphasis_2 "{{dank16.color2.default.hex}}"
+            emphasis_3 "{{dank16.color5.default.hex}}"
+        }
+        list_unselected {
+            base "{{colors.on_surface.default.hex}}"
+            background "{{colors.background.default.hex}}"
+            emphasis_0 "{{colors.tertiary.default.hex}}"
+            emphasis_1 "{{dank16.color6.default.hex}}"
+            emphasis_2 "{{dank16.color2.default.hex}}"
+            emphasis_3 "{{dank16.color5.default.hex}}"
+        }
+        list_selected {
+            base "{{colors.on_surface.default.hex}}"
+            background "{{colors.primary_container.default.hex}}"
+            emphasis_0 "{{colors.tertiary.default.hex}}"
+            emphasis_1 "{{dank16.color6.default.hex}}"
+            emphasis_2 "{{dank16.color2.default.hex}}"
+            emphasis_3 "{{dank16.color5.default.hex}}"
+        }
+        frame_selected {
+            base "{{dank16.color2.default.hex}}"
+            emphasis_0 "{{colors.tertiary.default.hex}}"
+            emphasis_1 "{{dank16.color6.default.hex}}"
+            emphasis_2 "{{dank16.color5.default.hex}}"
+            emphasis_3 0
+        }
+        frame_highlight {
+            base "{{colors.tertiary.default.hex}}"
+            emphasis_0 "{{dank16.color5.default.hex}}"
+            emphasis_1 0
+            emphasis_2 0
+            emphasis_3 0
+        }
+        exit_code_success {
+            base "{{dank16.color2.default.hex}}"
+            emphasis_0 "{{dank16.color6.default.hex}}"
+            emphasis_1 "{{dank16.color0.default.hex}}"
+            emphasis_2 "{{dank16.color5.default.hex}}"
+            emphasis_3 "{{dank16.color4.default.hex}}"
+        }
+        exit_code_error {
+            base "{{dank16.color1.default.hex}}"
+            emphasis_0 "{{dank16.color3.default.hex}}"
+            emphasis_1 0
+            emphasis_2 0
+            emphasis_3 0
+        }
+        multiplayer_user_colors {
+            player_1 "{{dank16.color5.default.hex}}"
+            player_2 "{{dank16.color4.default.hex}}"
+            player_3 0
+            player_4 "{{dank16.color3.default.hex}}"
+            player_5 "{{dank16.color6.default.hex}}"
+            player_6 0
+            player_7 "{{dank16.color1.default.hex}}"
+            player_8 0
+            player_9 0
+            player_10 0
+        }
         // Zellij 0.46 has no flat bright_* theme slots: the 16 ANSI colours
         // live in a terminal_colors table (fixed names, no orange/bright_orange).
         terminal_colors {

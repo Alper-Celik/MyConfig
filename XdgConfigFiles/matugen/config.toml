@@ -13,6 +13,14 @@ input_path = '/home/alper/.config/matugen/templates/zellij.kdl'
 output_path = '/home/alper/.config/zellij/themes/matugen.kdl'
 post_hook = 'touch /home/alper/.config/zellij/config.kdl'
 
+# Kitty selection colors. DMS's built-in dmskitty template (dank-theme.conf)
+# uses the dim on_secondary/secondary_fixed_dim pair; this fragment
+# re-asserts selection_foreground/selection_background after that include
+# (kitty: last assignment wins), matching DMS's other terminal templates.
+[templates.dmskittyselection]
+input_path = '/home/alper/.config/matugen/templates/kitty-selection.conf'
+output_path = '/home/alper/.config/kitty/dank-selection.conf'
+
 
 # omp TUI theme generated from the matugen palette. omp loads custom themes
 # from ~/.omp/agent/themes/<name>.json; config.yml selects "dms-omp".
