@@ -1,0 +1,52 @@
+// Port of MyConfig Neovim keymaps. Copy the whole array into VSCode User
+// keybindings.json (settings sync). nvim-side leader chords live in init.lua.
+[
+  // --- existing entries (kept) ---
+  {
+    "key": "alt+t",
+    "command": "-resttext.table.dataToTable",
+    "when": "editorHasSelection && editorTextFocus && !editorHasMultipleSelections && editorLangId == 'restructuredtext'"
+  },
+  { "key": "alt+t", "command": "workbench.action.terminal.toggleTerminal" },
+  { "key": "insert", "command": "-editor.action.toggleOvertypeInsertMode" },
+  { "key": "ctrl+shift+b", "command": "workbench.action.toggleSidebarVisibility" },
+  { "key": "ctrl+b", "command": "-workbench.action.toggleSidebarVisibility" },
+  { "key": "ctrl+c", "command": "editor.action.clipboardCopyAction" },
+  { "key": "ctrl+c", "command": "-editor.action.clipboardCopyAction" },
+  { "key": "ctrl+shift+c", "command": "editor.action.clipboardCopyAction" },
+  { "key": "ctrl+shift+v", "command": "editor.action.clipboardPasteAction" },
+
+  // --- window navigation (nvim Alt+arrow pane nav) ---
+  { "key": "alt+left", "command": "workbench.action.navigateLeft" },
+  { "key": "alt+right", "command": "workbench.action.navigateRight" },
+  { "key": "alt+up", "command": "workbench.action.navigateUp" },
+  { "key": "alt+down", "command": "workbench.action.navigateDown" },
+
+  // --- line movement (nvim <C-Up>/<C-Down>) ---
+  { "key": "ctrl+up", "command": "editor.action.moveLinesUpAction", "when": "editorTextFocus" },
+  { "key": "ctrl+down", "command": "editor.action.moveLinesDownAction", "when": "editorTextFocus" },
+
+  // --- explorer (nvim <A-e> sidebar / <C-e> float picker) ---
+  { "key": "alt+e", "command": "workbench.view.explorer" },
+  { "key": "ctrl+e", "command": "workbench.action.quickOpen" },
+
+  // --- clear cursors/selection (nvim <C-l>) ---
+  { "key": "ctrl+l", "command": "removeSecondaryCursors", "when": "editorHasMultipleSelections" },
+  { "key": "ctrl+l", "command": "cancelSelection", "when": "editorTextFocus && editorHasSelection" },
+
+  // --- global leader chords: fire outside editors (nvim handles them inside) ---
+  { "key": "space g g", "command": "workbench.view.scm", "when": "!editorTextFocus && !inputFocus && !terminalFocus" },
+  { "key": "space g s", "command": "workbench.view.scm", "when": "!editorTextFocus && !inputFocus && !terminalFocus" },
+  { "key": "space a a", "command": "acp.openChat", "when": "!editorTextFocus && !inputFocus && !terminalFocus" },
+  { "key": "space a n", "command": "acp.newConversation", "when": "!editorTextFocus && !inputFocus && !terminalFocus" },
+  { "key": "space a x", "command": "acp.cancelTurn", "when": "!editorTextFocus && !inputFocus && !terminalFocus" },
+  { "key": "space e", "command": "workbench.view.explorer", "when": "!editorTextFocus && !inputFocus && !terminalFocus" },
+  { "key": "space f f", "command": "workbench.action.quickOpen", "when": "!editorTextFocus && !inputFocus && !terminalFocus" },
+  { "key": "space f r", "command": "workbench.action.openRecent", "when": "!editorTextFocus && !inputFocus && !terminalFocus" },
+  { "key": "space ,", "command": "workbench.action.showAllEditorsByMostRecentlyUsed", "when": "!editorTextFocus && !inputFocus && !terminalFocus" },
+  { "key": "space /", "command": "workbench.action.findInFiles", "when": "!editorTextFocus && !inputFocus && !terminalFocus" },
+  { "key": "space x x", "command": "workbench.action.problems.focus", "when": "!editorTextFocus && !inputFocus && !terminalFocus" },
+  { "key": "space q q", "command": "workbench.action.closeWindow", "when": "!editorTextFocus && !inputFocus && !terminalFocus" },
+  { "key": "space tab ]", "command": "workbench.action.nextEditor", "when": "!editorTextFocus && !inputFocus && !terminalFocus" },
+  { "key": "space tab [", "command": "workbench.action.previousEditor", "when": "!editorTextFocus && !inputFocus && !terminalFocus" }
+]
