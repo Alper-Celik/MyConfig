@@ -35,7 +35,9 @@ function M.toggle(position)
       vim.api.nvim_set_current_win(win)
     end
   else
-    require("neo-tree.command").execute({ source = SOURCE, position = position })
+    -- reveal = false is load-bearing: neo-tree implies reveal when
+    -- follow_current_file is enabled and `reveal` is left nil
+    require("neo-tree.command").execute({ source = SOURCE, position = position, reveal = false })
   end
 end
 

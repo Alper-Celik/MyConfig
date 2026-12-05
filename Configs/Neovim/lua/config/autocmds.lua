@@ -25,6 +25,10 @@ vim.keymap.set("n", "<MouseMove>", function()
   vim.api.nvim_set_current_win(win)
 end)
 
+-- ai generated: neo-tree <C-c>/<C-d> buffer-visit history lives in its own
+-- module now; see config/explorer-history.lua
+require("config.explorer-history")
+
 -- ai generated: editor buffers use the terminal background (transparent Normal/NormalNC);
 -- floats, statusline and other UI keep their theme backgrounds
 local terminal_bg_group = vim.api.nvim_create_augroup("terminal-background-buffers", { clear = true })
