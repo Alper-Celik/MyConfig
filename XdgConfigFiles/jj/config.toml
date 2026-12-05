@@ -1,0 +1,23 @@
+# delta renders all diffs; jjui reuses this too since it shells out to jj
+[ui]
+pager = "delta"
+diff-formatter = "delta"
+default-command = "log"
+# diff-editor = "vscode"
+# merge-editor = "vscode"
+
+[merge-tools.delta]
+diff-args = [
+  "--dark",
+  "--paging=never",
+  "--side-by-side",
+  "--width=$width",
+  "$left",
+  "$right",
+]
+diff-invocation-mode = "file-by-file"
+diff-expected-exit-codes = [0, 1]
+
+[user]
+name = "Alper Çelik"
+email = "alper@alper-celik.dev"

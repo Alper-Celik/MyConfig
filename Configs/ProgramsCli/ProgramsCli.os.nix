@@ -97,6 +97,7 @@ in
       lazygit
       jujutsu # jj VCS
       jjui # lazygit-style TUI for jj
+      meld # 3-pane diff/merge GUI (jj diff-editor)
       delta # git-delta diff pager
       git-lfs
       hunk # review-first diff viewer TUI

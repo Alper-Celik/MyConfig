@@ -19,8 +19,12 @@
 
       init.defaultBranch = "main";
       push.autoSetupRemote = true;
-    };
 
+      # delta as the pager for all git diffs
+      core.pager = "delta";
+      interactive.diffFilter = "delta --color-only";
+      delta.side-by-side = true;
+    };
     lfs.enable = true;
   };
 
