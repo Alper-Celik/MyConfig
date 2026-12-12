@@ -35,6 +35,11 @@ blacklist  /.btrfs-root
 blacklist  /persistent
 whitelist  ${HOME}/.agents
 whitelist  ${HOME}/.nuget
+# dotnet: global tools land in ~/.dotnet/tools (already on PATH) and the SDK
+# writes its first-run/telemetry sentinels to ~/.dotnet; NuGet's http cache
+# lives in ~/.local/share/NuGet. Without these every session re-installs
+# tools and re-downloads packages over the discarded tmpfs overlay.
+whitelist  ${HOME}/.dotnet
 whitelist  ${HOME}/.cache/opencode
 whitelist  ${HOME}/.cache/codebase-memory-mcp
 # sccache's local cache (RUSTC_WRAPPER): rustc results are read and written
@@ -45,6 +50,7 @@ whitelist  ${HOME}/.config/opencode
 whitelist  ${HOME}/.local/share/opencode
 whitelist  ${HOME}/.local/state/opencode
 whitelist  ${HOME}/.local/share/direnv/allow
+whitelist  ${HOME}/.local/share/NuGet
 whitelist  ${HOME}/.omp
 whitelist  ${HOME}/MyConfig
 # omp's sops .env template (Configs/Omp/Omp.home.nix): a symlink into the
