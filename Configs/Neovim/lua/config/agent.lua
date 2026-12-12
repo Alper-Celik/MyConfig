@@ -18,29 +18,60 @@ local function pane_num(id)
 	return n and tonumber(n) or nil
 end
 
+-- A command string is the agent's when any of its arguments is omp: the
+-- spawned wrapper (…/omp-sandboxed), the live process inside it, or the
+-- command zellij discovered when resurrecting the pane ("firejail … omp
+-- --yolo") all reduce to an omp token at an argument boundary.
+local function is_omp_command(cmd)
+	if not cmd then
+		return false
+	end
+	for arg in cmd:gmatch("%S+") do
+		if arg == "omp" or arg:find("/omp$") or arg:find("omp%-sandboxed") then
+			return true
+		end
+	end
+	return false
+end
+
 -- The pane running the agent, or nil outside zellij / without one. Match on
--- the command, the pane name, or pane ids we spawned, so agent panes open in
--- a previous Nvim session, from a session resurrect, or by hand-typed
--- `omp`/omp-sandboxed in any pane are found alike.
+-- the command zellij spawned the pane with, the process now live in the pty
+-- (filled in for --json; catches omp hand-typed into a shell, where
+-- terminal_command is null), the pane name, or pane ids we spawned, so agent
+-- panes open in a previous Nvim session, from a session resurrect, or by
+-- hand are found alike.
+--
+-- Second return is an error message when the pane list itself could not be
+-- queried: zellij occasionally misses its 1s answer window when busy, and
+-- treating that as "no pane" spawns a duplicate next to the live one.
 local function agent_pane()
 	if not vim.env.ZELLIJ then
 		return nil
 	end
-	local out = zellij({ "list-panes", "--state", "--json" })
-	if vim.v.shell_error ~= 0 then
-		return nil
+	local out, err
+	for _ = 1, 2 do
+		out = zellij({ "list-panes", "--state", "--json" })
+		err = vim.v.shell_error ~= 0 and out or nil
+		if not err then
+			break
+		end
+	end
+	if err then
+		return nil, err
 	end
 	local ok, list = pcall(vim.json.decode, out)
 	if not ok then
-		return nil
+		return nil, "unparsable zellij list-panes output: " .. tostring(list)
 	end
 	for _, pane in ipairs(list) do
 		if pane.is_plugin == false then
 			-- json null decodes to vim.NIL, which is truthy: type-check, don't just test
-			local cmd = type(pane.terminal_command) == "string" and pane.terminal_command or nil
+			local spawned = type(pane.terminal_command) == "string" and pane.terminal_command or nil
+			local running = type(pane.pane_command) == "string" and pane.pane_command or nil
 			local title = type(pane.title) == "string" and pane.title or nil
 			if
-				(cmd and (cmd:find("omp%-sandboxed") or cmd:find("/omp$") or cmd == "omp"))
+				is_omp_command(spawned)
+				or is_omp_command(running)
 				or title == "omp"
 				or pane_num(pane.id) == vim.g.omp_agent_pane
 			then
@@ -83,27 +114,35 @@ local function spawn(extra)
 end
 
 local function close_agent()
-	local pane = agent_pane()
+	local pane, err = agent_pane()
+	if err then
+		return false, err
+	end
 	if pane then
 		vim.g.omp_agent_pane = nil
 		zellij({ "close-pane", "--pane-id", pane.id })
 	end
+	return true
 end
 
 -- Paste text into the agent's composer without submitting; the question is
 -- typed right after the reference. Spawns the agent when absent (pasting is
 -- deferred so the TUI is up first) and focuses it in both cases.
 local function send(text)
-	local pane = agent_pane()
+	local pane, err = agent_pane()
+	if err then
+		vim.notify("zellij: " .. err, vim.log.levels.WARN)
+		return
+	end
 	if not pane then
 		spawn()
 		vim.defer_fn(function()
-			pane = agent_pane()
-			if not pane then
+			pane, err = agent_pane()
+			if err or not pane then
 				return
 			end
 			zellij({ "paste", "--pane-id", pane.id, text })
-			zellij({ "focus-pane-id", "--pane-id", pane.id })
+			zellij({ "focus-pane-id", pane.id })
 		end, 2500)
 		return
 	end
@@ -114,12 +153,16 @@ end
 -- Same, but submits the line immediately: Enter is byte 13 (write takes
 -- decimal bytes). Used for inline asks with a prefilled question.
 local function send_line(text)
-	local pane = agent_pane()
+	local pane, err = agent_pane()
+	if err then
+		vim.notify("zellij: " .. err, vim.log.levels.WARN)
+		return
+	end
 	if not pane then
 		spawn()
 		vim.defer_fn(function()
-			pane = agent_pane()
-			if not pane then
+			pane, err = agent_pane()
+			if err or not pane then
 				return
 			end
 			zellij({ "paste", "--pane-id", pane.id, text })
@@ -137,7 +180,11 @@ end
 -- movement like a sidebar. Floating agent: show+focus or hide (whatever the
 -- current float visibility is); docked agent: focus it.
 function M.toggle()
-	local pane = agent_pane()
+	local pane, err = agent_pane()
+	if err then
+		vim.notify("zellij: " .. err, vim.log.levels.WARN)
+		return
+	end
 	if not pane then
 		spawn()
 		return
@@ -176,34 +223,45 @@ end
 
 -- <leader>an: fresh agent, dropping the current one; <leader>ar resumes the
 -- agent's last session in this directory, <leader>al omp's session picker.
+local function restart_agent(extra)
+	local ok, err = close_agent()
+	if not ok then
+		vim.notify("zellij: " .. err, vim.log.levels.WARN)
+		return
+	end
+	spawn(extra)
+end
+
 function M.new_session()
-	close_agent()
-	spawn()
+	restart_agent()
 end
 
 function M.continue_session()
-	close_agent()
-	spawn({ "-c" })
+	restart_agent({ "-c" })
 end
 
 function M.select_session()
-	close_agent()
-	spawn({ "-r" })
+	restart_agent({ "-r" })
 end
 
 -- <leader>ax: Esc interrupts omp (same key its TUI uses); send-keys sends a
 -- real Esc key event, unlike the decimal byte form.
 function M.stop()
-	local pane = agent_pane()
+	local pane, err = agent_pane()
+	if err then
+		return
+	end
 	if pane then
 		zellij({ "send-keys", "--pane-id", pane.id, "Esc" })
 	end
 end
 
 -- A context reference for the current situation: in visual/x mode the
--- selection written to ~/.omp/cache/agent-selection.md (inside the
--- omp-sandboxed whitelist), otherwise the current file.
-local CACHE = vim.fs.joinpath(vim.uv.os_homedir(), ".omp/cache/agent-selection.md")
+-- selection is written to a per-selection file in ~/.omp/cache (inside the
+-- omp-sandboxed whitelist), hash-named so several selections can be
+-- referenced in one conversation without clobbering each other; otherwise
+-- the current file.
+local CACHE_DIR = vim.fs.joinpath(vim.uv.os_homedir(), ".omp/cache")
 
 local function context_ref()
 	if not (vim.fn.mode():find("^[vV\22]")) then
@@ -221,9 +279,13 @@ local function context_ref()
 	if final[2] ~= start[2] then
 		from = from .. "-" .. final[2]
 	end
-	vim.fn.mkdir(vim.fs.dirname(CACHE), "p")
-	vim.fn.writefile(vim.list_extend({ from }, lines), CACHE)
-	return "@" .. CACHE .. " "
+	-- The hash covers origin and content: re-referencing the same selection
+	-- maps to the same file, any change gets a fresh one.
+	local hash = vim.fn.sha256(from .. "\n" .. table.concat(lines, "\n"))
+	local cache = vim.fs.joinpath(CACHE_DIR, ("agent-selection-%s.md"):format(hash:sub(1, 12)))
+	vim.fn.mkdir(CACHE_DIR, "p")
+	vim.fn.writefile(vim.list_extend({ from }, lines), cache)
+	return "@" .. cache .. " "
 end
 
 -- <leader>as: add file/selection as context without submitting.

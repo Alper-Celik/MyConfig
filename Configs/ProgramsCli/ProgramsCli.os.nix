@@ -123,6 +123,7 @@ in
       python3Packages.yt-dlp
       ffmpeg
       imagemagick
+      ghostscript
 
       # manual
       man

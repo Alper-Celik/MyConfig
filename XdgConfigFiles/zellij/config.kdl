@@ -272,6 +272,14 @@ keybinds preset="default" secondary="Super" {
     }
 }
 
+// nvim ctrl+click (multicursor toggle): send the click to the app when it
+// wants mouse reporting, keep ctrl+drag pane-drawing otherwise (zellij#5193)
+mousebinds {
+    shared {
+        bind "Ctrl Left" on="content" app_first=true { DrawFloatingPane; }
+    }
+}
+
 // Plugin aliases - can be used to change the implementation of Zellij
 // changing these requires a restart to take effect
 plugins {

@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""Clipboard broker for omp-sandboxed.
+
+Runs outside firejail with access to the real Wayland compositor. The sandbox
+gets no Wayland socket: its `wl-paste` shim talks to this broker over a Unix
+socket, and the broker only serves an allowlist of text/image clipboard types.
+"""
+import hmac
+import os
+import shutil
+import signal
+import socketserver
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+
+MAX_BYTES = 32 * 1024 * 1024
+TIMEOUT = 30
+TOKEN = os.environ.get("OMP_CLIPBOARD_TOKEN", "")
+IMAGE_EXT = {
+    "image/png": "png",
+    "image/jpeg": "jpg",
+    "image/gif": "gif",
+    "image/webp": "webp",
+}
+PROMPT_LOCK = threading.Lock()
+LAST_DENIED = 0.0
+DENY_GRACE = 3.0
+ALLOWED = {
+    "text",
+    "text/plain",
+    "text/plain;charset=utf-8",
+    "UTF8_STRING",
+    "STRING",
+    "image/png",
+    "image/jpeg",
+    "image/gif",
+    "image/webp",
+}
+WL_PASTE = shutil.which("wl-paste") or "/run/current-system/sw/bin/wl-paste"
+
+
+def host_paste(args):
+    try:
+        proc = subprocess.run(
+            [WL_PASTE, *args],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=TIMEOUT,
+        )
+    except subprocess.TimeoutExpired:
+        raise RuntimeError("clipboard read timed out")
+    if proc.returncode != 0:
+        err = proc.stderr.decode("utf-8", "replace").strip()
+        raise RuntimeError(err or "wl-paste failed")
+    if len(proc.stdout) > MAX_BYTES:
+        raise RuntimeError("clipboard payload too large")
+    return proc.stdout
+
+
+def list_types():
+    types = []
+    for line in host_paste(["--list-types"]).decode("utf-8", "replace").splitlines():
+        mime = line.strip()
+        if mime in ALLOWED and mime not in types:
+            types.append(mime)
+    return ("\n".join(types) + ("\n" if types else "")).encode()
+
+
+def ask_vicinae(preview):
+    vicinae = shutil.which("vicinae")
+    if not vicinae:
+        return None
+    try:
+        ping = subprocess.run(
+            [vicinae, "ping"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=5,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if ping.returncode != 0:
+        return None
+    try:
+        choice = subprocess.run(
+            [
+                vicinae,
+                "dmenu",
+                "-n",
+                "Clipboard access",
+                "-s",
+                "Allow omp-sandboxed to read the clipboard?",
+                "-p",
+                "Press Enter on the preview to allow, or choose Deny",
+                "-f",
+                "data",
+            ],
+            input=(preview + "\nDeny\n").encode(),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            timeout=120,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    if choice.returncode != 0:
+        return False
+    return choice.stdout.decode("utf-8", "replace").strip() == preview
+
+
+def ask_notify(preview, is_image):
+    notify = shutil.which("notify-send")
+    if not notify:
+        return False
+    icon = preview if is_image else "dialog-question"
+    try:
+        choice = subprocess.run(
+            [
+                notify,
+                "--app-name=omp-sandboxed",
+                "--icon",
+                icon,
+                "--expire-time=30000",
+                "--wait",
+                "--action=allow=Allow",
+                "--action=deny=Deny",
+                "Allow clipboard access?",
+                "omp-sandboxed wants to read this clipboard item.",
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            timeout=35,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return choice.returncode == 0 and choice.stdout.decode("utf-8", "replace").strip() == "allow"
+
+
+def approve_clipboard(data, mime):
+    global LAST_DENIED
+    is_image = mime.startswith("image/")
+    ext = IMAGE_EXT.get(mime, "txt")
+    with PROMPT_LOCK:
+        if time.monotonic() - LAST_DENIED < DENY_GRACE:
+            return False
+        try:
+            directory = tempfile.mkdtemp(prefix="omp-clipboard-preview.")
+        except OSError:
+            return False
+        try:
+            os.chmod(directory, 0o700)
+            preview = os.path.join(directory, "Allow clipboard access." + ext)
+            with open(preview, "wb") as handle:
+                handle.write(data)
+            os.chmod(preview, 0o600)
+            allowed = ask_vicinae(preview)
+            if allowed is None:
+                allowed = ask_notify(preview, is_image)
+            if not allowed:
+                LAST_DENIED = time.monotonic()
+            return allowed
+        finally:
+            shutil.rmtree(directory, ignore_errors=True)
+
+
+def get_type(mime):
+    if mime not in ALLOWED:
+        raise RuntimeError("clipboard type not allowed: " + mime)
+    args = ["--type", mime]
+    if mime == "text" or mime.startswith("text/") or mime in ("UTF8_STRING", "STRING"):
+        args.append("--no-newline")
+    data = host_paste(args)
+    if data and not approve_clipboard(data, mime):
+        raise RuntimeError("clipboard access denied")
+    return data
+
+
+class Handler(socketserver.StreamRequestHandler):
+    def handle(self):
+        try:
+            auth = self.rfile.readline(1024).decode("utf-8", "replace").strip()
+            if not TOKEN or not auth.startswith("AUTH ") or not hmac.compare_digest(auth[5:], TOKEN):
+                raise RuntimeError("unauthorized")
+            line = self.rfile.readline(1024).decode("utf-8", "replace").strip()
+            if not line:
+                return
+            command, _, arg = line.partition(" ")
+            if command == "LIST":
+                payload = list_types()
+            elif command == "GET" and arg:
+                payload = get_type(arg)
+            else:
+                raise RuntimeError("unknown request")
+            self.wfile.write(b"OK %d\n" % len(payload))
+            self.wfile.write(payload)
+        except Exception as exc:  # noqa: BLE001 - report to the shim
+            message = str(exc).replace("\n", " ")
+            try:
+                self.wfile.write(("ERR %s\n" % message).encode())
+            except OSError:
+                pass
+
+
+class Server(socketserver.ThreadingUnixStreamServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit("usage: omp-clipboard-broker <socket>")
+    path = sys.argv[1]
+    os.umask(0o077)
+    try:
+        os.unlink(path)
+    except FileNotFoundError:
+        pass
+
+    server = Server(path, Handler)
+    os.chmod(path, 0o600)
+
+    def stop(_signum, _frame):
+        raise SystemExit
+
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGINT, stop)
+    try:
+        server.serve_forever()
+    finally:
+        server.server_close()
+        try:
+            os.unlink(path)
+        except FileNotFoundError:
+            pass
+
+
+if __name__ == "__main__":
+    main()

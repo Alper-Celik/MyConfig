@@ -14,7 +14,12 @@ ipc-namespace
 machine-id
 private-tmp
 # private-dev
-#protocol inet,inet6
+# seccomp on socket(2): every domain not listed fails with ENOTSUP (95).
+# omp's native file lock first probes an older build's abstract AF_UNIX
+# datagram socket (crates/natives/src/file_lock/legacy_abstract.rs), so
+# omitting unix makes every lock acquire — e.g. the Hindsight outbox's
+# drain.lock — die with "Operation not supported (os error 95)".
+protocol unix,inet,inet6
 
 # === Hardware / subsystem isolation ===
 # nosound
@@ -46,6 +51,20 @@ whitelist  ${HOME}/.cache/codebase-memory-mcp
 # here, and the daemon it spawns inherits this profile.
 whitelist  ${HOME}/.cache/sccache
 whitelist  ${HOME}/.cargo
+
+# === Bazel ===
+# bazel is client/server: a running server listens on TCP loopback and publishes
+# its address + auth cookies in <output base>/server/server_info.rawproto — a
+# jailed client that could see the host's ~/.cache/bazel could dispatch builds
+# to a host-launched server, executing actions outside the jail. The host dir is
+# therefore never whitelisted; mkdir+tmpfs instead give the jail a fresh private
+# ~/.cache/bazel (bazel's default output root) that lives and dies with the jail,
+# matching the host's own tmpfs ~/.cache. Hostile --output_user_root overrides
+# fail closed: no host bazel path is visible in here. bazelisk's cache holds
+# downloaded binaries only (no server state) — shared when it exists on the host.
+mkdir      ${HOME}/.cache/bazel
+tmpfs      ${HOME}/.cache/bazel
+whitelist  ${HOME}/.cache/bazelisk
 whitelist  ${HOME}/.config/opencode
 whitelist  ${HOME}/.local/share/opencode
 whitelist  ${HOME}/.local/state/opencode
@@ -72,12 +91,10 @@ whitelist  ${HOME}/.android
 whitelist  ${HOME}/.cache/android
 
 # === Runtime agents and system secret directories ===
+# No Wayland, D-Bus, ssh-agent, gnupg, keyring, systemd or Hyprland IPC access.
+# Clipboard is the only runtime capability the jail gets, and it is brokered
+# through ~/.omp by omp-sandboxed's wl-paste shim (see Configs/scripts/).
 blacklist ${RUNUSER}
-blacklist ${RUNUSER}/ssh-agent
-blacklist ${RUNUSER}/gnupg
-blacklist ${RUNUSER}/app
-blacklist ${RUNUSER}/keyring
-blacklist ${RUNUSER}/bus
 blacklist /run/secrets
 blacklist /run/secrets.d
 

@@ -51,3 +51,8 @@ When the prompt is scoped and decisive ("just do it", "add X", "convert these to
 
 - VERIFIED (2026-10-11): the API is strictly synchronous. Killing the client connection mid-run CANCELS the agent run server-side (tool side effects never happen). Never promise Alper "it will finish after you close the laptop" via this endpoint.
 - Therefore: offload via this API only while the laptop stays up, with a generous curl/task timeout. For true laptop-off offload, no supported path exists yet — options are Hermes' webhook/telegram channels or adding a server-side queue.
+
+## Bazel inside the firejail sandbox
+
+- The jail never shares bazel state with the host: `~/.cache/bazel` is never whitelisted — the profile overlays a fresh per-session tmpfs on it (bazel's default output root), while a host-launched bazel server's state stays invisible. A jailed client must never reach a host bazel server: it listens on TCP loopback and publishes address + auth cookies in `<output base>/server/server_info.rawproto`, which would execute builds outside the jail. If a bazel command errors about its output directory, that is the fail-closed case, not a bug to work around by whitelisting the host path.
+- The bazel tmpfs is RAM-backed (capped at half the RAM by tmpfs defaults): for large builds pass `--disk_cache=<worktree>/bazel-disk-cache` (and `--repository_cache` likewise) so heavy artifacts land on disk inside the project instead. Bazel's own action sandbox (`linux-sandbox`) cannot create mount namespaces under `caps.drop all`, so pass `--spawn_strategy=local` (or put `build --spawn_strategy=local` in the worktree's `.bazelrc`); the firejail jail is the isolation boundary.

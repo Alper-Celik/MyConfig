@@ -17,13 +17,6 @@ diff-args = [
 ]
 diff-invocation-mode = "file-by-file"
 diff-expected-exit-codes = [0, 1]
-# `jj diff --tool nvimdiff`: nvim split per changed file (like `git difftool`);
-# a nested `nvim -d` launched from a terminal inside neovim is folded back
-# into the running instance by flatten.nvim
-[merge-tools.nvimdiff]
-program = "nvim"
-diff-args = ["-d", "$left", "$right"]
-diff-invocation-mode = "file-by-file"
 
 [user]
 name = "Alper Çelik"

@@ -56,6 +56,9 @@ let
 
     lazygit
     delta # git-delta diff pager
+
+    # pdftoppm/pdfinfo/pdftotext for pdfreader.nvim.
+    pkgs."poppler-utils"
   ];
 in
 {

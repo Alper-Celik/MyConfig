@@ -8,6 +8,8 @@
 #     ignores; it is forwarded as --append-system-prompt.
 set -eu
 
+script_dir=$(dirname "$(readlink -f "$0")")
+
 # gh / GitHub auth for both the native github tool and shell `gh`: sandbox.profile does not
 # whitelist ~/.config/gh, so the CLI cannot read its own credential store inside the jail —
 # the sops-rendered PAT is passed by env instead (Configs/Omp/Omp.home.nix template).
@@ -59,9 +61,84 @@ if [ -n "${OPENCODE_CONFIG_CONTENT:-}" ]; then
 fi
 
 cache=${HOME:-/home/alper}/.obsidian-copilot
-if [ -d "$cache" ]; then
-  exec firejail --profile=/home/alper/MyConfig/sandbox.profile \
-    --whitelist="$vault" --whitelist="$cache" omp "$@"
+
+# Clipboard is brokered per paste. The broker asks Vicinae only when omp
+# actually requests clipboard data; omp's hardcoded 2s wl-paste timeout is
+# raised by omp-clipboard-preload.js so the popup can wait for an answer. ACP
+# runs without an interactive user and gets no clipboard access.
+allow_clipboard=0
+broker_pid=
+clip_sock=
+clip_token=
+
+stop_broker() {
+  if [ -n "$broker_pid" ]; then
+    kill "$broker_pid" 2>/dev/null || true
+    wait "$broker_pid" 2>/dev/null || true
+    broker_pid=
+  fi
+  if [ -n "$clip_sock" ]; then
+    rm -f "$clip_sock"
+    clip_sock=
+  fi
+  return 0
+}
+
+cleanup_clipboard() {
+  stop_broker
+}
+trap cleanup_clipboard EXIT
+trap 'exit 130' INT TERM HUP
+
+start_broker() {
+  clip_dir=${HOME:-/home/alper}/.omp/cache/omp-clipboard
+  mkdir -p "$clip_dir"
+  chmod 700 "$clip_dir"
+  clip_sock=$clip_dir/omp-$$.sock
+  rm -f "$clip_sock"
+  clip_token=$(od -An -N32 -tx1 /dev/urandom | tr -d '[:space:]')
+  OMP_CLIPBOARD_TOKEN=$clip_token "$script_dir/omp-clipboard-broker" "$clip_sock" &
+  broker_pid=$!
+  tries=0
+  while [ ! -S "$clip_sock" ] && kill -0 "$broker_pid" 2>/dev/null && [ "$tries" -lt 40 ]; do
+    sleep 0.05
+    tries=$((tries + 1))
+  done
+  [ -S "$clip_sock" ]
+}
+
+case "${1:-}" in
+  acp) ;;
+  *)
+    if start_broker; then
+      allow_clipboard=1
+    else
+      echo "omp-sandboxed: clipboard broker did not start" >&2
+    fi
+    ;;
+esac
+
+if [ "$allow_clipboard" -eq 1 ] && [ -S "$clip_sock" ]; then
+  sandbox_bin=${HOME:-/home/alper}/.omp/cache/sandbox-bin
+  mkdir -p "$sandbox_bin"
+  cp "$script_dir/omp-clipboard-wl-paste" "$sandbox_bin/wl-paste.tmp"
+  chmod 700 "$sandbox_bin/wl-paste.tmp"
+  mv "$sandbox_bin/wl-paste.tmp" "$sandbox_bin/wl-paste"
+  PATH="$sandbox_bin:$PATH"
+  OMP_CLIPBOARD_SOCKET=$clip_sock
+  OMP_CLIPBOARD_TOKEN=$clip_token
+  BUN_OPTIONS="${BUN_OPTIONS:-} --preload $script_dir/omp-clipboard-preload.js"
+  export PATH OMP_CLIPBOARD_SOCKET OMP_CLIPBOARD_TOKEN BUN_OPTIONS
+else
+  stop_broker
+  unset OMP_CLIPBOARD_SOCKET OMP_CLIPBOARD_TOKEN
+  echo "omp-sandboxed: clipboard access disabled" >&2
 fi
-exec firejail --profile=/home/alper/MyConfig/sandbox.profile \
-  --whitelist="$vault" omp "$@"
+
+if [ -d "$cache" ]; then
+  firejail --profile=/home/alper/MyConfig/sandbox.profile \
+    --whitelist="$vault" --whitelist="$cache" omp "$@"
+else
+  firejail --profile=/home/alper/MyConfig/sandbox.profile \
+    --whitelist="$vault" omp "$@"
+fi

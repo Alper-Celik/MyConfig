@@ -1,9 +1,9 @@
 setupVersion: 3
 modelRoles:
   web: web/exa
-  default: opencode-go/glm-5.3
   advisor: opencode-go/glm-5.3:auto
   smol: opencode-go/glm-5.3-flash:auto
+  default: opencode-go/deepseek-v4.1-flash
 defaultThinkingLevel: auto
 bash:
   enabled: true
@@ -108,10 +108,6 @@ advisor:
   continueSeverity: concern
   reviewMode: turn
 theme:
-  # DMS matugen writes ~/.omp/agent/themes/dms-omp.json (XdgConfigFiles/matugen/
-  # templates/omp.json). Both keys point at it because the theme file's
-  # `.default` colors already follow DMS's current light/dark mode; restart omp
-  # after a DMS mode switch to pick up the regenerated palette.
   dark: dms-omp
   light: dms-omp
 followUpMode: all

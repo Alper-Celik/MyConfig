@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""wl-paste shim installed on PATH inside omp-sandboxed.
+
+Accepts the subset of wl-paste that omp's clipboard reader uses and forwards it
+to the host-side clipboard broker. No Wayland socket exists inside the jail.
+"""
+import os
+import socket
+import sys
+
+MAX_HEADER = 128
+SOCKET_TIMEOUT = 180
+
+
+def fail(message):
+    sys.stderr.write("wl-paste: " + message + "\n")
+    sys.exit(1)
+
+
+def request(command):
+    path = os.environ.get("OMP_CLIPBOARD_SOCKET")
+    if not path:
+        fail("OMP_CLIPBOARD_SOCKET is not set")
+
+    sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    sock.settimeout(SOCKET_TIMEOUT)
+    try:
+        token = os.environ.get("OMP_CLIPBOARD_TOKEN", "")
+        sock.connect(path)
+        sock.sendall(("AUTH " + token + "\n").encode())
+        sock.sendall(command.encode() + b"\n")
+        stream = sock.makefile("rb")
+        header = stream.readline(MAX_HEADER)
+        if not header.startswith(b"OK "):
+            if header.startswith(b"ERR "):
+                fail(header[4:].decode("utf-8", "replace").strip())
+            fail("invalid broker response")
+        length = int(header[3:].strip())
+        payload = stream.read(length)
+        if len(payload) != length:
+            fail("short broker response")
+        return payload
+    except OSError as exc:
+        fail(str(exc))
+    finally:
+        sock.close()
+
+
+def main():
+    args = sys.argv[1:]
+    list_types = False
+    mime = None
+    i = 0
+    while i < len(args):
+        arg = args[i]
+        if arg in ("--list-types", "-l"):
+            list_types = True
+        elif arg in ("--type", "-t"):
+            i += 1
+            if i >= len(args):
+                fail("--type needs a value")
+            mime = args[i]
+        elif arg in ("--no-newline", "-n"):
+            pass
+        else:
+            fail("unsupported option: " + arg)
+        i += 1
+
+    if list_types:
+        payload = request("LIST")
+    else:
+        payload = request("GET " + (mime or "text/plain"))
+    sys.stdout.buffer.write(payload)
+
+
+if __name__ == "__main__":
+    main()
