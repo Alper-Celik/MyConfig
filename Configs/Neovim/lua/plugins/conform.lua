@@ -13,6 +13,7 @@ return {
       css = { "oxfmt" },
       yaml = { "oxfmt" },
       html = { "oxfmt" },
+      bzl = { "buildifier" },
     },
     formatters = {
       oxfmt = { prefer_local = "node_modules/.bin" },

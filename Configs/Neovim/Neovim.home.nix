@@ -45,6 +45,8 @@ let
     netcoredbg
     nixd
     nil
+    buildifier
+    starpls
     kdePackages.qtdeclarative
     cmake-language-server
     beancount
