@@ -138,6 +138,13 @@
 
     Quickshell-master.url = "github:quickshell-mirror/quickshell/master";
 
+    # Cloudflare security-audit skill (skills/security-audit), installed for
+    # omp in Configs/Omp/Omp.home.nix. Not a flake: consumed as a source tree.
+    security-audit-skill = {
+      url = "github:cloudflare/security-audit-skill";
+      flake = false;
+    };
+
     QmlMaterail = {
       url = "github:hypengw/QmlMaterial";
       flake = false;

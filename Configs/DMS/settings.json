@@ -346,7 +346,7 @@
   "osdAlwaysShowValue": true,
   "osdPosition": 7,
   "osdMediaPlaybackEnabled": false,
-  "osdBrightnessEnabled": true,
+  "osdBrightnessEnabled": false,
   "osdPowerProfileEnabled": true,
   "powerMenuActions": [
     "reboot",

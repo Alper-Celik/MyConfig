@@ -50,6 +50,15 @@ whitelist  ${HOME}/.cache/codebase-memory-mcp
 # sccache's local cache (RUSTC_WRAPPER): rustc results are read and written
 # here, and the daemon it spawns inherits this profile.
 whitelist  ${HOME}/.cache/sccache
+# Bazel's output_user_root (default ~/.cache/bazel) and bazelisk's downloaded
+# bazel binaries (~/.cache/bazelisk). Bazel's default processwrapper-sandbox
+# works inside this jail. Its namespace-based linux-sandbox cannot: it mounts
+# a fresh proc inside a new userns, which the kernel refuses with EPERM
+# (mount_too_revealing) because firejail has masked /proc submounts. Keeping
+# CAP_SYS_ADMIN does not bypass that (Bazel always clones CLONE_NEWUSER), and
+# would let the jail unmount firejail's masks.
+whitelist  ${HOME}/.cache/bazel
+whitelist  ${HOME}/.cache/bazelisk
 whitelist  ${HOME}/.cargo
 
 # === Bazel ===

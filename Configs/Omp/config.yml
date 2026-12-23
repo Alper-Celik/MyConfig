@@ -1,8 +1,7 @@
 setupVersion: 3
 modelRoles:
   web: web/exa
-  advisor: opencode-go/glm-5.3:auto
-  smol: opencode-go/glm-5.3-flash:auto
+  smol: opencode-go/deepseek-v4.1-flash:auto
   default: opencode-go/deepseek-v4.1-flash
 defaultThinkingLevel: auto
 bash:

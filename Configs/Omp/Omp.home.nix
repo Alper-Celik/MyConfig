@@ -62,6 +62,10 @@ in
   # authenticate from the GH_TOKEN set in Configs/scripts/omp-sandboxed.)
   home.file.".omp/agent/mcp.json".source = outOfStrore "mcp.json";
   home.file.".omp/agent/AGENTS.md".source = outOfStrore "AGENTS.md";
+  # cloudflare/security-audit-skill (flake input): the store copy is immutable,
+  # so an audit cannot mix files from two versions of the skill.
+  home.file.".omp/agent/skills/security-audit".source =
+    "${inputs.security-audit-skill}/skills/security-audit";
   home.file.".omp/agent/ssh/config".source = outOfStrore "ssh/config";
   home.file.".omp/agent/extensions/dart-fence-alias.ts".source = ./extensions/dart-fence-alias.ts;
   home.file.".omp/agent/extensions/discuss.ts".source = ./extensions/discuss.ts;
