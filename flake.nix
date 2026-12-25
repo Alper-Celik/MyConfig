@@ -381,6 +381,9 @@
                 "https://nixos-apple-silicon.cachix.org"
                 "https://cache.numtide.com"
                 "https://vicinae.cachix.org"
+                # own cache (R2 bucket, public-read); populated by the Crow
+                # pipeline (.crow.yaml) building these configs on nixbuild.net
+                "https://nixcache.auth.how"
               ];
               trusted-public-keys = [
                 "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
