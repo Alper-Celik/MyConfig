@@ -57,6 +57,14 @@ input {
         // middle-emulation
     }
 
+    // Pin the built-in touchscreen to the internal panel (eDP-1 on the Steam
+    // Deck and laptops) so touch coordinates stay aligned when external
+    // displays are connected. Without this, niri maps touch to the union of
+    // all outputs and touches land on the wrong screen.
+    touch {
+        map-to-output "eDP-1"
+    }
+
     // Uncomment this to make the mouse warp to the center of newly focused windows.
     // warp-mouse-to-focus
 

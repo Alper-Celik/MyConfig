@@ -23,6 +23,7 @@ let
     gnumake
     tree-sitter
     nodejs
+    pnpm
     fzf
     ripgrep
     fd

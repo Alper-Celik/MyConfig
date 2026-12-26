@@ -41,6 +41,7 @@ task:
     security-reviewer: opencode-go/deepseek-v4.1-flash
     seance: opencode-go/deepseek-v4.1-flash
     sonic: opencode-go/deepseek-v4.1-flash
+  autoParallel: suggest
 tools:
   approvalMode: yolo
 steeringMode: all
@@ -66,7 +67,7 @@ eval:
 python:
   kernelMode: session
 github:
-  enabled: true
+  enabled: false
 web_search:
   enabled: true
 mcp:
@@ -97,7 +98,7 @@ hindsight:
   mentalModelsEnabled: true
   bankId: default
 bashInterceptor:
-  enabled: false
+  enabled: true
 isolation:
   backend: rcopy
 advisor:
@@ -121,10 +122,12 @@ retry:
       - openrouter/z-ai/glm-5.3-flash
   waitForUsageReset: false
 spelling:
-  autocomplete: smollm
+  autocomplete: auto
 emojiAutocomplete: false
 providers:
   autoThinkingMaxEffort: max
 colorBlindMode: false
 extensionRenderers:
   assistantText: true
+shellMinimizer:
+  sourceOutlineLevel: default

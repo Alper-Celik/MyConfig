@@ -3,7 +3,7 @@
   "currentThemeCategory": "dynamic",
   "customThemeFile": "/home/alper/.config/dms/themes/oxocarbon/theme.json",
   "registryThemeVariants": {
-    "oxocarbon": "pink",
+    "oxocarbon": "blue",
     "catppuccin": {
       "dark": {
         "flavor": "macchiato",
@@ -36,7 +36,6 @@
   "calendarBackend": "dankcal",
   "clockFormat": "24h",
   "showSeconds": true,
-  "syncComponentAnimationSpeeds": true,
   "blurEnabled": true,
   "blurForegroundLayers": true,
   "controlCenterWidgets": [
@@ -225,7 +224,6 @@
   "clockDateFormat": "yyyy-MM-dd  MMMM dd ddd",
   "lockDateFormat": "yyyy-MM-dd  MMMM dd ddd",
   "greeterPamExternallyManaged": true,
-  "closeNiriOverviewOnWindowFocus": false,
   "rememberLastQuery": true,
   "rememberLastMode": false,
   "spotlightSectionViewModes": {
@@ -348,13 +346,7 @@
   "osdMediaPlaybackEnabled": false,
   "osdBrightnessEnabled": false,
   "osdPowerProfileEnabled": true,
-  "powerMenuActions": [
-    "reboot",
-    "logout",
-    "poweroff",
-    "lock",
-    "restart"
-  ],
+  "powerMenuActions": ["reboot", "logout", "poweroff", "lock", "restart"],
   "powerMenuGridLayout": true,
   "updaterIntervalSeconds": 86400,
   "connectedFrameBarStyleBackups": {},
@@ -364,9 +356,7 @@
       "name": "Main Bar",
       "enabled": true,
       "position": 0,
-      "screenPreferences": [
-        "all"
-      ],
+      "screenPreferences": ["all"],
       "showOnLastDisplay": false,
       "leftWidgets": [
         {
@@ -421,28 +411,46 @@
           "id": "focusedWindow",
           "enabled": true,
           "focusedWindowSize": 0,
-          "focusedWindowCompactMode": true,
-          "focusedWindowShowIcon": true
+          "focusedWindowShowIcon": true,
+          "focusedWindowShowAppName": false
         }
       ],
       "rightWidgets": [
         {
-          "id": "memUsage",
+          "id": "sysmon",
           "enabled": true,
-          "minimumWidth": false,
-          "showSwap": false,
-          "showInGb": true
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "memory",
+              "vals": ["used"],
+              "percent": false
+            }
+          ]
         },
         {
-          "id": "cpuUsage",
+          "id": "sysmon",
           "enabled": true,
-          "minimumWidth": true
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "cpu",
+              "vals": ["usage"]
+            }
+          ]
         },
         {
-          "id": "network_speed_monitor",
+          "id": "sysmon",
           "enabled": true,
           "overflowPriority": -1,
-          "compactMode": true
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "net",
+              "vals": ["down", "up"],
+              "compact": true
+            }
+          ]
         },
         {
           "id": "separator",
@@ -453,9 +461,17 @@
           "enabled": true
         },
         {
-          "id": "diskUsage",
+          "id": "sysmon",
           "enabled": true,
-          "mountPath": "/"
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "disk",
+              "vals": ["space"],
+              "mount": "/"
+            }
+          ],
+          "label": "both"
         },
         {
           "id": "systemTray",
@@ -493,7 +509,8 @@
           "showBatteryTime": true,
           "showBatteryTimeOnlyOnBattery": true,
           "batteryPillPercentSign": false,
-          "batteryStyle": "solid"
+          "batteryStyle": "solid",
+          "batteryDirection": "horizontal"
         }
       ],
       "spacing": 0,
@@ -541,7 +558,7 @@
       "hoverPopouts": false,
       "hoverPopoutDelay": 50,
       "attachToScreenEdge": false,
-      "batteryColorMode": "theme",
+      "batteryColorMode": "lowcharging",
       "islandFloating": false,
       "islandUseOverlayLayer": false,
       "islandCompactThickness": 32,
@@ -623,9 +640,7 @@
       "name": "Dot",
       "enabled": false,
       "position": 0,
-      "screenPreferences": [
-        "all"
-      ],
+      "screenPreferences": ["all"],
       "showOnLastDisplay": true,
       "leftWidgets": [
         {
@@ -676,8 +691,8 @@
           "id": "focusedWindow",
           "enabled": true,
           "focusedWindowSize": 0,
-          "focusedWindowCompactMode": true,
-          "focusedWindowShowIcon": true
+          "focusedWindowShowIcon": true,
+          "focusedWindowShowAppName": false
         }
       ],
       "rightWidgets": [
@@ -690,20 +705,38 @@
           "trayMaxVisibleItems": 2
         },
         {
-          "id": "memUsage",
+          "id": "sysmon",
           "enabled": true,
-          "minimumWidth": false,
-          "showSwap": false,
-          "showInGb": true
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "memory",
+              "vals": ["used"],
+              "percent": false
+            }
+          ]
         },
         {
-          "id": "cpuUsage",
+          "id": "sysmon",
           "enabled": false,
-          "minimumWidth": true
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "cpu",
+              "vals": ["usage"]
+            }
+          ]
         },
         {
-          "id": "network_speed_monitor",
-          "enabled": false
+          "id": "sysmon",
+          "enabled": false,
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "net",
+              "vals": ["down", "up"]
+            }
+          ]
         },
         {
           "id": "separator",
@@ -720,7 +753,8 @@
           "showBatteryTime": true,
           "showBatteryTimeOnlyOnBattery": true,
           "batteryPillPercentSign": false,
-          "batteryStyle": "solid"
+          "batteryStyle": "solid",
+          "batteryDirection": "horizontal"
         },
         {
           "id": "separator",
@@ -790,7 +824,7 @@
       "hoverPopouts": true,
       "hoverPopoutDelay": 50,
       "attachToScreenEdge": false,
-      "batteryColorMode": "theme",
+      "batteryColorMode": "lowcharging",
       "islandFloating": false,
       "islandUseOverlayLayer": false,
       "islandCompactThickness": 32,
@@ -840,18 +874,15 @@
   "frameShowOnOverview": true,
   "barInsetPaddingSyncAll": true,
   "frameBarInsetPadding": 0,
-  "configVersion": 42,
+  "configVersion": 52,
   "radiusStrength": 50,
-  "animationDuration": 399,
   "blurBorderEnabled": true,
   "dockConfigs": [
     {
       "id": "dock",
       "name": "Dock",
       "enabled": false,
-      "screenPreferences": [
-        "all"
-      ],
+      "screenPreferences": ["all"],
       "showOnLastDisplay": true,
       "position": 3,
       "mode": "compact",
@@ -862,6 +893,7 @@
       "spacing": 4,
       "itemSpacing": 4.32,
       "margin": 0,
+      "notch": false,
       "bottomGap": 0,
       "transparency": 0,
       "followInterfaceStyle": true,
@@ -869,10 +901,12 @@
       "smartAutoHide": false,
       "useOverlayLayer": true,
       "editOnRightClick": false,
+      "showEditWidgetsInContextMenu": true,
       "showOnFullscreen": false,
       "openOnOverview": false,
       "groupByApp": true,
       "separatePinnedAndRunningApps": false,
+      "showRunningApps": true,
       "restoreSpecialWorkspaceOnClick": false,
       "isolateDisplays": true,
       "indicatorStyle": "circle",
@@ -917,12 +951,8 @@
       ]
     }
   ],
-  "popoutAnimationDuration": 400,
-  "modalAnimationDuration": 400,
   "blurBorderSeeded": true,
-  "dmsWindowsFloatingSeeded": [
-    "niri"
-  ],
+  "dmsWindowsFloatingSeeded": ["niri"],
   "osdWorkspaceEnabled": false,
   "popupTransparency": 1,
   "foregroundLayerTransparency": 0.32,
@@ -968,27 +998,51 @@
     {
       "id": "clock",
       "w": 2,
-      "h": 1
+      "h": 1,
+      "col": 0,
+      "row": 0
     },
     {
       "id": "weather",
       "w": 1,
-      "h": 1
+      "h": 1,
+      "col": 2,
+      "row": 0
     },
     {
       "id": "notifications",
       "w": 3,
-      "h": 5
+      "h": 7,
+      "col": 3,
+      "row": 1
     },
     {
       "id": "calendar",
       "w": 3,
-      "h": 3
+      "h": 3,
+      "col": 0,
+      "row": 1
     },
     {
       "id": "media",
       "w": 3,
-      "h": 1
+      "h": 2,
+      "col": 0,
+      "row": 4
+    },
+    {
+      "id": "wellbeing",
+      "w": 3,
+      "h": 2,
+      "col": 0,
+      "row": 6
+    },
+    {
+      "id": "user",
+      "w": 3,
+      "h": 1,
+      "col": 3,
+      "row": 0
     }
   ],
   "osdAudioOutputEnabled": true,
@@ -1006,9 +1060,7 @@
       "widgetType": "desktopClock",
       "enabled": true,
       "config": {
-        "displayPreferences": [
-          "all"
-        ],
+        "displayPreferences": ["all"],
         "syncPositionAcrossScreens": true,
         "style": "expressive",
         "transparency": 0,
@@ -1028,9 +1080,7 @@
       "widgetType": "lockDate",
       "enabled": false,
       "config": {
-        "displayPreferences": [
-          "all"
-        ],
+        "displayPreferences": ["all"],
         "syncPositionAcrossScreens": true,
         "format": "short",
         "colorMode": "default",
@@ -1042,9 +1092,7 @@
       "widgetType": "lockAuth",
       "enabled": true,
       "config": {
-        "displayPreferences": [
-          "all"
-        ],
+        "displayPreferences": ["all"],
         "syncPositionAcrossScreens": true,
         "style": "ring",
         "profileVisibility": "always",
@@ -1056,9 +1104,7 @@
       "widgetType": "lockNotifications",
       "enabled": true,
       "config": {
-        "displayPreferences": [
-          "all"
-        ],
+        "displayPreferences": ["all"],
         "syncPositionAcrossScreens": true,
         "mode": 2
       }
@@ -1068,9 +1114,7 @@
       "widgetType": "lockStatus",
       "enabled": true,
       "config": {
-        "displayPreferences": [
-          "all"
-        ],
+        "displayPreferences": ["all"],
         "syncPositionAcrossScreens": true,
         "showMediaPlayer": true,
         "showWeather": true,
@@ -1082,9 +1126,7 @@
       "widgetType": "lockPower",
       "enabled": false,
       "config": {
-        "displayPreferences": [
-          "all"
-        ],
+        "displayPreferences": ["all"],
         "syncPositionAcrossScreens": true,
         "shape": "round"
       }
@@ -1096,9 +1138,7 @@
       "widgetType": "desktopClock",
       "enabled": true,
       "config": {
-        "displayPreferences": [
-          "all"
-        ],
+        "displayPreferences": ["all"],
         "syncPositionAcrossScreens": true,
         "style": "expressive",
         "transparency": 0,
@@ -1118,9 +1158,7 @@
       "widgetType": "lockDate",
       "enabled": false,
       "config": {
-        "displayPreferences": [
-          "all"
-        ],
+        "displayPreferences": ["all"],
         "syncPositionAcrossScreens": true,
         "format": "short",
         "colorMode": "default",
@@ -1132,9 +1170,7 @@
       "widgetType": "lockAuth",
       "enabled": true,
       "config": {
-        "displayPreferences": [
-          "all"
-        ],
+        "displayPreferences": ["all"],
         "syncPositionAcrossScreens": true,
         "style": "ring",
         "profileVisibility": "always",
@@ -1146,9 +1182,7 @@
       "widgetType": "lockStatus",
       "enabled": true,
       "config": {
-        "displayPreferences": [
-          "all"
-        ],
+        "displayPreferences": ["all"],
         "syncPositionAcrossScreens": true,
         "showMediaPlayer": true,
         "showWeather": true,
@@ -1160,9 +1194,7 @@
       "widgetType": "lockPower",
       "enabled": false,
       "config": {
-        "displayPreferences": [
-          "all"
-        ],
+        "displayPreferences": ["all"],
         "syncPositionAcrossScreens": true,
         "shape": "round"
       }
@@ -1172,9 +1204,7 @@
       "widgetType": "greeterSession",
       "enabled": true,
       "config": {
-        "displayPreferences": [
-          "all"
-        ],
+        "displayPreferences": ["all"],
         "syncPositionAcrossScreens": true
       }
     }
@@ -1196,8 +1226,12 @@
   "matugenSeedColor": "",
   "matugenContrast": 0,
   "matugenSmartMode": false,
-  "matugenTemplateFirefox": true,
-  "matugenTemplatePywalfox": true,
-  "matugenTemplateKitty": true,
-  "matugenTemplateNeovimSetBackground": true
+  "matugenTemplateFirefox": false,
+  "matugenTemplatePywalfox": false,
+  "matugenTemplateKitty": false,
+  "matugenTemplateNeovimSetBackground": false,
+  "runUserMatugenTemplates": false,
+  "motionDuration": 1,
+  "controlCenterColumns": 8,
+  "closeOverviewOnWindowFocus": false
 }
