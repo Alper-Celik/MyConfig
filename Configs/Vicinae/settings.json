@@ -24,10 +24,10 @@
    },
    "theme": {
       "light": {
-         "name": "dms-matugen"
+         "name": "carbonfox-light"
       },
       "dark": {
-         "name": "dms-matugen"
+         "name": "carbonfox-dark"
       }
    },
    "telemetry": {

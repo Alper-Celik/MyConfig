@@ -7,6 +7,8 @@
 }:
 let
   decky = config.jovian.decky-loader;
+  carbonfox = import ../Carbonfox/lib.nix { inherit lib pkgs; };
+  deckyCarbonfoxCss = pkgs.writeText "decky-material-you-carbonfox.css" carbonfox.steamCss;
 
   # nixpkgs' lsfg-vk-ui builds only qtdeclarative and keeps its QML inside a
   # qrc, so qmlimportscanner cannot see the Kirigami/KDE imports and the UI
@@ -167,6 +169,17 @@ in
       RemainAfterExit = true;
       ExecStart = installPlugins;
     };
+  };
+
+  # The Decky CSSLoader "Material You" theme reads a custom palette file from
+  # its state dir. Keep it static from the semantic Carbonfox palette instead
+  # of letting DMS matugen rewrite it on every wallpaper change.
+  system.activationScripts.deckyCarbonfoxPalette = {
+    deps = [ "users" ];
+    text = ''
+      ${pkgs.coreutils}/bin/install -d -m 0755 "/var/lib/decky-loader/themes/Material You/palettes"
+      ${pkgs.coreutils}/bin/ln -sfn ${deckyCarbonfoxCss} "/var/lib/decky-loader/themes/Material You/palettes/custom_slot.css"
+    '';
   };
 
   # Decky plugins live in the loader's state dir, which is on the ephemeral

@@ -1,0 +1,140 @@
+/* Static Carbonfox palette for the Firefox Material userChrome theme.
+   Rendered from Configs/DMS/themes/carbonfox/theme.json (semantic dark/light
+   roles); replaces the old DMS matugen-generated file. */
+@media -moz-pref("userChrome.theme-material") {
+  :root {
+    --md-sys-color-primary: #0043ce;
+    --md-sys-color-surface-tint: #0043ce;
+    --md-sys-color-on-primary: #ffffff;
+    --md-sys-color-primary-container: #d0e2ff;
+    --md-sys-color-on-primary-container: #161616;
+    --md-sys-color-secondary: #005d5d;
+    --md-sys-color-on-secondary: #ffffff;
+    --md-sys-color-secondary-container: #94b5b5;
+    --md-sys-color-on-secondary-container: #161616;
+    --md-sys-color-tertiary: #6929c4;
+    --md-sys-color-on-tertiary: #ffffff;
+    --md-sys-color-tertiary-container: #b9a3d8;
+    --md-sys-color-on-tertiary-container: #161616;
+    --md-sys-color-error: #d02670;
+    --md-sys-color-on-error: #ffffff;
+    --md-sys-color-error-container: #dda1bc;
+    --md-sys-color-on-error-container: #161616;
+    --md-sys-color-background: #ffffff;
+    --md-sys-color-on-background: #161616;
+    --md-sys-color-surface: #ffffff;
+    --md-sys-color-on-surface: #161616;
+    --md-sys-color-surface-variant: #e4e4e5;
+    --md-sys-color-on-surface-variant: #525252;
+    --md-sys-color-outline: #7b7c7e;
+    --md-sys-color-outline-variant: #c6c6c6;
+    --md-sys-color-shadow: #000000;
+    --md-sys-color-scrim: #000000;
+    --md-sys-color-inverse-surface: #161616;
+    --md-sys-color-inverse-on-surface: #f2f4f8;
+    --md-sys-color-inverse-primary: #78a9ff;
+    --md-sys-color-primary-fixed: #d0e2ff;
+    --md-sys-color-on-primary-fixed: #161616;
+    --md-sys-color-primary-fixed-dim: #78a9ff;
+    --md-sys-color-on-primary-fixed-variant: #0043ce;
+    --md-sys-color-secondary-fixed: #b8efef;
+    --md-sys-color-on-secondary-fixed: #161616;
+    --md-sys-color-secondary-fixed-dim: #3ddbd9;
+    --md-sys-color-on-secondary-fixed-variant: #005d5d;
+    --md-sys-color-tertiary-fixed: #e9ddff;
+    --md-sys-color-on-tertiary-fixed: #161616;
+    --md-sys-color-tertiary-fixed-dim: #be95ff;
+    --md-sys-color-on-tertiary-fixed-variant: #6929c4;
+    --md-sys-color-surface-dim: #d0d0d0;
+    --md-sys-color-surface-bright: #ffffff;
+    --md-sys-color-surface-container-lowest: #ffffff;
+    --md-sys-color-surface-container-low: #f2f4f8;
+    --md-sys-color-surface-container: #f2f4f8;
+    --md-sys-color-surface-container-high: #e4e4e5;
+    --md-sys-color-surface-container-highest: #d0d0d0;
+
+    --m3-radius: 12px;
+    --m3-radius-sm: 10px;
+    --m3-elev-0: none;
+    --m3-elev-1: 0 1px 2px color-mix(in srgb, var(--md-sys-color-shadow) 8%, transparent), 0 1px 3px color-mix(in srgb, var(--md-sys-color-shadow) 6%, transparent);
+    --m3-elev-2: 0 2px 6px color-mix(in srgb, var(--md-sys-color-shadow) 10%, transparent), 0 1px 3px color-mix(in srgb, var(--md-sys-color-shadow) 6%, transparent);
+    --m3-elev-3: 0 11px 7px color-mix(in srgb, var(--md-sys-color-shadow) 19%, transparent), 0 13px 25px color-mix(in srgb, var(--md-sys-color-shadow) 30%, transparent);
+    --m3-elev-4: 0 14px 12px color-mix(in srgb, var(--md-sys-color-shadow) 17%, transparent), 0 20px 40px color-mix(in srgb, var(--md-sys-color-shadow) 30%, transparent);
+    --m3-elev-5: 0 17px 17px color-mix(in srgb, var(--md-sys-color-shadow) 15%, transparent), 0 27px 55px color-mix(in srgb, var(--md-sys-color-shadow) 30%, transparent);
+
+    --tab-height: 34px;
+    --urlbar-height: 38px;
+
+    --state-hover: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+    --state-press: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+
+    --focus-ring: 0 0 0 2px color-mix(in srgb, var(--md-sys-color-primary) 70%, transparent);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --md-sys-color-primary: #78a9ff;
+    --md-sys-color-surface-tint: #78a9ff;
+    --md-sys-color-on-primary: #161616;
+    --md-sys-color-primary-container: #353535;
+    --md-sys-color-on-primary-container: #f2f4f8;
+    --md-sys-color-secondary: #3ddbd9;
+    --md-sys-color-on-secondary: #161616;
+    --md-sys-color-secondary-container: #2d6564;
+    --md-sys-color-on-secondary-container: #f2f4f8;
+    --md-sys-color-tertiary: #be95ff;
+    --md-sys-color-on-tertiary: #161616;
+    --md-sys-color-tertiary-container: #5b4c71;
+    --md-sys-color-on-tertiary-container: #f2f4f8;
+    --md-sys-color-error: #ee5396;
+    --md-sys-color-on-error: #161616;
+    --md-sys-color-error-container: #6b354d;
+    --md-sys-color-on-error-container: #f2f4f8;
+    --md-sys-color-background: #0c0c0c;
+    --md-sys-color-on-background: #f2f4f8;
+    --md-sys-color-surface: #161616;
+    --md-sys-color-on-surface: #f2f4f8;
+    --md-sys-color-surface-variant: #353535;
+    --md-sys-color-on-surface-variant: #b6b8bb;
+    --md-sys-color-outline: #7b7c7e;
+    --md-sys-color-outline-variant: #353535;
+    --md-sys-color-shadow: #000000;
+    --md-sys-color-scrim: #000000;
+    --md-sys-color-inverse-surface: #f2f4f8;
+    --md-sys-color-inverse-on-surface: #161616;
+    --md-sys-color-inverse-primary: #0043ce;
+    --md-sys-color-primary-fixed: #d0e2ff;
+    --md-sys-color-on-primary-fixed: #161616;
+    --md-sys-color-primary-fixed-dim: #78a9ff;
+    --md-sys-color-on-primary-fixed-variant: #0043ce;
+    --md-sys-color-secondary-fixed: #b8efef;
+    --md-sys-color-on-secondary-fixed: #161616;
+    --md-sys-color-secondary-fixed-dim: #3ddbd9;
+    --md-sys-color-on-secondary-fixed-variant: #005d5d;
+    --md-sys-color-tertiary-fixed: #e9ddff;
+    --md-sys-color-on-tertiary-fixed: #161616;
+    --md-sys-color-tertiary-fixed-dim: #be95ff;
+    --md-sys-color-on-tertiary-fixed-variant: #6929c4;
+    --md-sys-color-surface-dim: #0c0c0c;
+    --md-sys-color-surface-bright: #353535;
+    --md-sys-color-surface-container-lowest: #0c0c0c;
+    --md-sys-color-surface-container-low: #161616;
+    --md-sys-color-surface-container: #161616;
+    --md-sys-color-surface-container-high: #252525;
+    --md-sys-color-surface-container-highest: #353535;
+
+    --m3-elev-1: 0 1px 2px color-mix(in srgb, var(--md-sys-color-shadow) 50%, transparent), 0 1px 3px color-mix(in srgb, var(--md-sys-color-shadow) 35%, transparent);
+    --m3-elev-2: 0 4px 10px color-mix(in srgb, var(--md-sys-color-shadow) 55%, transparent), 0 1px 3px color-mix(in srgb, var(--md-sys-color-shadow) 35%, transparent);
+    --m3-elev-3: 0 11px 7px color-mix(in srgb, var(--md-sys-color-shadow) 45%, transparent), 0 13px 25px color-mix(in srgb, var(--md-sys-color-shadow) 55%, transparent);
+    --m3-elev-4: 0 14px 12px color-mix(in srgb, var(--md-sys-color-shadow) 42%, transparent), 0 20px 40px color-mix(in srgb, var(--md-sys-color-shadow) 55%, transparent);
+    --m3-elev-5: 0 17px 17px color-mix(in srgb, var(--md-sys-color-shadow) 40%, transparent), 0 27px 55px color-mix(in srgb, var(--md-sys-color-shadow) 55%, transparent);
+
+    --state-hover: color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent);
+    --state-press: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
+  }
+}
+
+:root {
+  font-family: system-ui, "Google Sans Flex", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji" !important;
+}

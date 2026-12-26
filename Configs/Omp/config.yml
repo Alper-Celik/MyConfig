@@ -108,8 +108,8 @@ advisor:
   continueSeverity: concern
   reviewMode: turn
 theme:
-  dark: dms-omp
-  light: dms-omp
+  dark: carbonfox-dark
+  light: carbonfox-light
 followUpMode: all
 cycleOrder:
   - smol

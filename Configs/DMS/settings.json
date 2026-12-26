@@ -1,7 +1,7 @@
 {
-  "currentThemeName": "dynamic",
-  "currentThemeCategory": "dynamic",
-  "customThemeFile": "/home/alper/.config/dms/themes/oxocarbon/theme.json",
+  "currentThemeName": "custom",
+  "currentThemeCategory": "registry",
+  "customThemeFile": "/home/alper/.config/dms/themes/carbonfox/theme.json",
   "registryThemeVariants": {
     "oxocarbon": "blue",
     "catppuccin": {
@@ -974,7 +974,9 @@
   "showWeekNumber": false,
   "barInsetPaddingShared": -1,
   "m3ElevationEnabled": false,
-  "matugenTemplateNiri": true,
+  "matugenTemplateNiri": false,
+  "matugenTemplateGtk": false,
+  "runDmsMatugenTemplates": false,
   "terminalPalette": "medium",
   "terminalsAlwaysDark": false,
   "generateThemeAtStartup": true,
@@ -1211,7 +1213,7 @@
   ],
   "matugenScheme": "scheme-expressive",
   "matugenSpec": "2025",
-  "matugenTemplateNeovim": true,
+  "matugenTemplateNeovim": false,
   "matugenTemplateNeovimSettings": {
     "dark": {
       "baseTheme": "catppuccin",

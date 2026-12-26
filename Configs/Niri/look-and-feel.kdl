@@ -133,11 +133,11 @@ layout {
         on
 
         width 1.5
-        active-color "#7fc8ff"
-        inactive-color "#505050"
+        active-color "#78a9ff"
+        inactive-color "#353535"
 
         // Color of the border around windows that request your attention.
-        urgent-color "#9b0000"
+        urgent-color "#ee5396"
 
         // Gradients can use a few different interpolation color spaces.
         // For example, this is a pastel rainbow gradient via in="oklch longer hue".
