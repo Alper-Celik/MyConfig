@@ -21,8 +21,10 @@
 #        r2_endpoint          https://<account>.r2.cloudflarestorage.com
 #        r2_access_key_id     R2 API token access key id (object write)
 #        r2_secret_access_key R2 API token secret
-#        github_read_token    read-only GitHub token for MyConfigSecrets
-#        forgejo_read_token   read token for macbook-m1-alper-firmware
+#        read_key             private half of a read-only SSH deploy key added
+#                             to BOTH private-input repos:
+#                             - GitHub Alper-Celik/MyConfigSecrets
+#                             - forge Alper/macbook-m1-alper-firmware
 #      A missing secret resolves to an empty string; the script fails up front
 #      with the list of empty variables.
 #
@@ -51,16 +53,14 @@ steps:
         from_secret: r2_access_key_id
       R2_SECRET_ACCESS_KEY:
         from_secret: r2_secret_access_key
-      GITHUB_READ_TOKEN:
-        from_secret: github_read_token
-      FORGEJO_READ_TOKEN:
-        from_secret: forgejo_read_token
+      READ_KEY:
+        from_secret: read_key
     commands:
       - |
         set -eu
 
         miss=""
-        for v in NIXBUILDNET_TOKEN CACHE_SIGNING_KEY R2_BUCKET R2_ENDPOINT R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY GITHUB_READ_TOKEN FORGEJO_READ_TOKEN; do
+        for v in NIXBUILDNET_TOKEN CACHE_SIGNING_KEY R2_BUCKET R2_ENDPOINT R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY READ_KEY; do
           [ -n "$(printenv "$v")" ] || miss="$miss $v"
         done
         if [ -n "$miss" ]; then
@@ -74,20 +74,25 @@ steps:
         export NIX_CONFIG="experimental-features = nix-command flakes
         sandbox = false"
 
-        # The private flake inputs must be fetched for REAL: a stub override
-        # changes the input's narHash (and with it every output's store path),
-        # so the machines would never substitute what this job built. nix
-        # shells out to git for git+ssh inputs, so HTTPS insteadOf rewrites
-        # pick up the tokens.
-        git config --global url."https://x-access-token:$GITHUB_READ_TOKEN@github.com/".insteadOf "ssh://git@github.com/"
-        git config --global url."https://Alper:$FORGEJO_READ_TOKEN@git.auth.how/".insteadOf "ssh://forgejo@git.alper-celik.dev/"
+        # Both private flake inputs must be fetched for REAL (a stub override
+        # changes the input's narHash and with it every output's store path,
+        # so the machines would never substitute what this job built). They
+        # are git+ssh inputs — MyConfigSecrets on github.com, the firmware on
+        # the forge (git.alper-celik.dev) — and both repos carry the same
+        # read-only deploy key, written below; the ssh client picks it by the
+        # URL's host.
 
-        # nixbuild.net SSH config: token auth as user `authtoken` (same shape
-        # as MyServers deploy.py) plus the per-session cache settings, so the
-        # S3 credentials and the signing key never live on nixbuild.net.
+        # SSH: pinned host keys, the deploy key, and the nixbuild.net config
+        # (token auth as user `authtoken`, same shape as MyServers deploy.py,
+        # plus the per-session cache settings so the S3 credentials and the
+        # signing key never live on nixbuild.net).
         mkdir -p ~/.ssh
+        printf '%s\n' "$READ_KEY" > ~/.ssh/forge_read_key
+        chmod 600 ~/.ssh/forge_read_key
         cat > ~/.ssh/known_hosts <<'EOF'
         eu.nixbuild.net ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPIQCZc54poJ8vqawd8TraNryQeJnvH1eLpIDgbiqymM
+        github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+        git.alper-celik.dev ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJWXL6G27KgLCm8VpAf273jf0zbDkJ0gepon2FTSRxB7
         EOF
 
         # The signing key rides inside the caches URL query string; base64 has
@@ -106,6 +111,26 @@ steps:
         EOF
 
         cat > ~/.ssh/config <<EOF
+        Host github.com
+          HostName github.com
+          User git
+          IdentityFile $HOME/.ssh/forge_read_key
+          IdentitiesOnly yes
+          StrictHostKeyChecking yes
+          UserKnownHostsFile $HOME/.ssh/known_hosts
+          ControlPath none
+          ServerAliveInterval 60
+
+        Host git.alper-celik.dev
+          HostName git.alper-celik.dev
+          User forgejo
+          IdentityFile $HOME/.ssh/forge_read_key
+          IdentitiesOnly yes
+          StrictHostKeyChecking yes
+          UserKnownHostsFile $HOME/.ssh/known_hosts
+          ControlPath none
+          ServerAliveInterval 60
+
         Host eu.nixbuild.net
           HostName eu.nixbuild.net
           User authtoken
