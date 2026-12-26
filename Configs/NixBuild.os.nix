@@ -13,6 +13,10 @@
     Host eu.nixbuild.net
       IdentityFile /etc/ssh/ssh_host_ed25519_key
       IdentitiesOnly yes
+      # nixbuild.net's documented daemon setup. Without it a dropped/silent
+      # SSH connection is only noticed after TCP timeout (or never), which
+      # leaves the build lock held and Lix reports `async stream ended`.
+      ServerAliveInterval 60
   '';
 
   nix = {

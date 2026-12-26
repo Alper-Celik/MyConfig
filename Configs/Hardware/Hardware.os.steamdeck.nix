@@ -1,8 +1,29 @@
 {
   inputs,
   lib,
+  pkgs,
   ...
 }:
+let
+  # nixpkgs marks the compiled kernel `big-parallel`, but linux-config is a
+  # separate derivation built before it and carries no features, so it stays
+  # on the deck. stdenv is the only hook the kernel expression exposes into
+  # that derivation's mkDerivation call.
+  kernelStdenv = pkgs.stdenv // {
+    mkDerivation =
+      args:
+      pkgs.stdenv.mkDerivation (
+        if (args.pname or "") == "linux-config" then
+          args
+          // {
+            requiredSystemFeatures = (args.requiredSystemFeatures or [ ]) ++ [ "big-parallel" ];
+          }
+        else
+          args
+      );
+  };
+  kernel = pkgs.jovianPackages.linux.override { stdenv = kernelStdenv; };
+in
 {
   imports = [ inputs.jovian-NixOS.nixosModules.default ];
 
@@ -27,6 +48,7 @@
     "usbhid"
     "sdhci_pci"
   ];
+  boot.kernelPackages = lib.mkForce (pkgs.linuxPackagesFor kernel);
   boot.kernelModules = [ "kvm-amd" ];
   nixpkgs.hostPlatform = "x86_64-linux";
 

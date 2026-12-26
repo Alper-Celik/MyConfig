@@ -10,7 +10,31 @@
   ...
 }:
 let
-  ompUpstream = my-lib.markBigParallel (inputs.omp.packages.${pkgs.stdenv.hostPlatform.system}.omp);
+  ompSystem = pkgs.stdenv.hostPlatform.system;
+
+  # Upstream `omp` is a thin Bun build over a separate `omp-native` Rust build
+  # and its cargo dependency build, all produced by crane. A derivation's
+  # `requiredSystemFeatures` does not propagate into its inputs, so marking
+  # only the outer package left `omp-native` building on the local deck.
+  # Reconstruct crane from the same pinned toolchain; unwrapped it yields the
+  # exact upstream derivations, then mark the two heavy builds.
+  ompCraneLib =
+    let
+      ompPkgs = inputs.omp.inputs.nixpkgs.legacyPackages.${ompSystem};
+      craneLib = (inputs.omp.inputs.crane.mkLib ompPkgs).overrideToolchain (
+        (inputs.omp.inputs.rust-overlay.lib.mkRustBin { } ompPkgs).fromRustupToolchainFile
+          "${inputs.omp}/rust-toolchain.toml"
+      );
+    in
+    craneLib
+    // {
+      buildPackage = args: my-lib.markBigParallel (craneLib.buildPackage args);
+      buildDepsOnly = args: my-lib.markBigParallel (craneLib.buildDepsOnly args);
+    };
+
+  ompUpstream = my-lib.markBigParallel (
+    inputs.omp.packages.${ompSystem}.omp.override { craneLib = ompCraneLib; }
+  );
 
   # Chromium for omp's builtin browser only -- pkgs.chromium itself is left
   # alone, because it is only ever broken when it is spawned from an
@@ -50,7 +74,16 @@ let
     postBuild = ''
       for bin in zellij zellij-terminal; do
         wrapProgram "$out/bin/$bin" --prefix LD_LIBRARY_PATH ':' \
-          ${lib.makeLibraryPath (with pkgs; [ wayland fontconfig.lib libxkbcommon libGL mesa ])}
+          ${lib.makeLibraryPath (
+            with pkgs;
+            [
+              wayland
+              fontconfig.lib
+              libxkbcommon
+              libGL
+              mesa
+            ]
+          )}
       done
     '';
   };
