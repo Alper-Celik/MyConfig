@@ -200,7 +200,6 @@ keybinds preset="default" secondary="Super" {
         // bind "Ctrl q" { Quit; }
         bind "Alt f" { ToggleFloatingPanes; }
         bind "Alt n" { NewPane; }
-        bind "Alt u" { LaunchOrFocusPlugin "hints"; }
         bind "Alt Shift t" { NewTab; }
         bind "Alt Shift h" "Alt Shift k" "Alt Shift Left" "Alt Shift Up" "Alt Shift i" "Alt Shift ı" { GoToPreviousTab; }
         bind "Alt Shift l" "Alt Shift j" "Alt Shift Right" "Alt Shift Down" "Alt Shift o" { GoToNextTab; }
@@ -273,6 +272,14 @@ keybinds preset="default" secondary="Super" {
     }
 }
 
+// nvim ctrl+click (multicursor toggle): send the click to the app when it
+// wants mouse reporting, keep ctrl+drag pane-drawing otherwise (zellij#5193)
+mousebinds {
+    shared {
+        bind "Ctrl Left" on="content" app_first=true { DrawFloatingPane; }
+    }
+}
+
 // Plugin aliases - can be used to change the implementation of Zellij
 // changing these requires a restart to take effect
 plugins {
@@ -291,8 +298,6 @@ plugins {
     plugin-manager location="zellij:plugin-manager"
     about location="zellij:about"
     vim_zellij_navigator location="file:/home/alper/.local/share/zellij/plugins/vim-zellij-navigator.wasm"
-    // zellij-hints: kitty-hints-style labeled URL/path overlay, launch with Alt+u
-    hints location="file:/home/alper/.local/share/zellij/plugins/zellij-hints.wasm"
 }
 
 // Plugins to load in the background when a new session starts
@@ -331,6 +336,10 @@ load_plugins {
 // Default: $SHELL
 //
 // default_shell "fish"
+// Every pane is its own systemd-run scope at half the terminal
+// scope's weight (see zellij-pane-shell in ProgramsCli.os.nix), so one
+// runaway pane cannot freeze the zellij server or sibling panes.
+default_shell "zellij-pane-shell"
 
 // Choose the path to override cwd that zellij will use for opening new panes
 //
@@ -406,134 +415,25 @@ load_plugins {
 //
 // theme "default"
 
-// Themes to use when the host terminal reports a dark or light color palette.
-// Both must be set for automatic switching to take place, otherwise `theme`
-// remains authoritative. Until the host terminal reports (or if it never does),
-// the dark theme is used.
-
+// Carbonfox theme from nightfox.nvim's Zellij extra
+// (https://github.com/EdenEast/nightfox.nvim/raw/main/extra/zellij/nightfox.kdl).
 themes {
     carbonfox {
-        text_unselected {
-            base 242 244 248
-            background 22 22 22
-            emphasis_0 61 219 217
-            emphasis_1 51 177 255
-            emphasis_2 37 190 106
-            emphasis_3 190 149 255
-        }
-        text_selected {
-            base 242 244 248
-            background 42 42 42
-            emphasis_0 61 219 217
-            emphasis_1 51 177 255
-            emphasis_2 37 190 106
-            emphasis_3 190 149 255
-        }
-        ribbon_selected {
-            base 22 22 22
-            background 120 169 255
-            emphasis_0 238 83 150
-            emphasis_1 61 219 217
-            emphasis_2 190 149 255
-            emphasis_3 51 177 255
-        }
-        ribbon_unselected {
-            base 22 22 22
-            background 223 223 224
-            emphasis_0 238 83 150
-            emphasis_1 242 244 248
-            emphasis_2 51 177 255
-            emphasis_3 190 149 255
-        }
-        table_title {
-            base 37 190 106
-            background 0
-            emphasis_0 61 219 217
-            emphasis_1 51 177 255
-            emphasis_2 37 190 106
-            emphasis_3 190 149 255
-        }
-        table_cell_selected {
-            base 242 244 248
-            background 42 42 42
-            emphasis_0 61 219 217
-            emphasis_1 51 177 255
-            emphasis_2 37 190 106
-            emphasis_3 190 149 255
-        }
-        table_cell_unselected {
-            base 223 223 224
-            background 22 22 22
-            emphasis_0 61 219 217
-            emphasis_1 51 177 255
-            emphasis_2 37 190 106
-            emphasis_3 190 149 255
-        }
-        list_selected {
-            base 242 244 248
-            background 42 42 42
-            emphasis_0 61 219 217
-            emphasis_1 51 177 255
-            emphasis_2 37 190 106
-            emphasis_3 190 149 255
-        }
-        list_unselected {
-            base 223 223 224
-            background 22 22 22
-            emphasis_0 61 219 217
-            emphasis_1 51 177 255
-            emphasis_2 37 190 106
-            emphasis_3 190 149 255
-        }
-        frame_selected {
-            base 120 169 255
-            background 0
-            emphasis_0 61 219 217
-            emphasis_1 51 177 255
-            emphasis_2 190 149 255
-            emphasis_3 0
-        }
-        frame_highlight {
-            base 61 219 217
-            background 0
-            emphasis_0 190 149 255
-            emphasis_1 61 219 217
-            emphasis_2 61 219 217
-            emphasis_3 61 219 217
-        }
-        exit_code_success {
-            base 37 190 106
-            background 0
-            emphasis_0 51 177 255
-            emphasis_1 22 22 22
-            emphasis_2 190 149 255
-            emphasis_3 120 169 255
-        }
-        exit_code_error {
-            base 238 83 150
-            background 0
-            emphasis_0 8 189 186
-            emphasis_1 0
-            emphasis_2 0
-            emphasis_3 0
-        }
-        multiplayer_user_colors {
-            player_1 190 149 255
-            player_2 120 169 255
-            player_3 0
-            player_4 8 189 186
-            player_5 51 177 255
-            player_6 0
-            player_7 238 83 150
-            player_8 0
-            player_9 0
-            player_10 0
-        }
+        bg "#2a2a2a"
+        fg "#f2f4f8"
+        red "#ee5396"
+        green "#25be6a"
+        blue "#78a9ff"
+        yellow "#08bdba"
+        magenta "#be95ff"
+        orange "#3ddbd9"
+        cyan "#33b1ff"
+        black "#353535"
+        white "#b6b8bb"
     }
 }
 
-theme_dark "carbonfox"
-theme_light "dayfox"
+theme "carbonfox"
 
 // Pin the session to a dark or light appearance, ignoring what the host
 // terminal reports. Resolved before the first render. When unset, the host
@@ -637,7 +537,10 @@ theme_light "dayfox"
 // (Requires restart)
 // Default: true (if the host terminal supports it)
 //
-// support_kitty_keyboard_protocol false
+// Explicitly on so multi-modifier binds like Ctrl+Shift+E are delivered
+// distinctly (legacy terminal encoding can't distinguish Ctrl+Shift+E from
+// Ctrl+E); the zellij terminal supports the protocol.
+support_kitty_keyboard_protocol true
 
 // Enable or disable support for the Kitty Graphics Protocol, used to display images (the host terminal must also support it)
 // (Requires restart)

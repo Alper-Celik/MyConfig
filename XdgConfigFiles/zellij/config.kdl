@@ -715,3 +715,6 @@ terminal {
     scroll_momentum_friction 1.5
     padding_left 0
 }
+attention {
+    startup_card "never"
+}
