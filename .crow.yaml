@@ -148,6 +148,17 @@ steps:
         EOF
         chmod 600 ~/.ssh/config ~/.ssh/known_hosts
 
+        # nixbuild.net uploads narinfo/nar files to S3 caches but not the
+        # cache's nix-cache-info metadata. Copy one tiny path through Nix's
+        # S3 binary-cache store to initialize it, otherwise Nix clients
+        # reject the public URL as "not a binary cache".
+        init_path=$(nix eval --raw --expr 'builtins.toFile "nixcache-init" ""')
+        AWS_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID" \
+        AWS_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY" \
+          nix copy --no-recursive \
+            --to "s3://$R2_BUCKET?region=auto&endpoint=$R2_ENDPOINT" \
+            "$init_path"
+
         # Evaluate locally, realise on nixbuild.net. The closure stays in the
         # nixbuild store and is uploaded to R2 from there; nothing is copied
         # back into this container.
@@ -160,6 +171,7 @@ steps:
         # End-to-end check: nixbuild fails the build when a cache upload
         # fails, so a green build should already mean the narinfos are
         # readable from the public cache URL the machines substitute from.
+        curl -fsS "https://nixcache.auth.how/nix-cache-info" > /dev/null
         while IFS= read -r out; do
           hash=$(basename "$out" | cut -d- -f1)
           curl -fsS "https://nixcache.auth.how/$hash.narinfo" > /dev/null

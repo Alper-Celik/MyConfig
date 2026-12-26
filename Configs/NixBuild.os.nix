@@ -26,6 +26,7 @@
       # foreign-arch offload, unfiltered (unchanged behavior)
       {
         hostName = "eu.nixbuild.net";
+        protocol = "ssh-ng";
         system =
           if system == "x86_64-linux" then
             "aarch64-linux"
@@ -49,6 +50,7 @@
     ++ lib.optionals (system == "x86_64-linux") [
       {
         hostName = "eu.nixbuild.net";
+        protocol = "ssh-ng";
         system = "x86_64-linux";
         maxJobs = 100;
         supportedFeatures = [
