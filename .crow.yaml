@@ -1,0 +1,142 @@
+# Crow CI — prebuild MyConfig's NixOS closures into the binary cache.
+#
+# Hand trigger only ("Run pipeline" in the Crow UI). This runner builds
+# NOTHING: evaluation happens in the step container, the derivations are
+# realised on nixbuild.net (aarch64-linux and x86_64-linux), and nixbuild.net
+# uploads each build's closure straight to the public R2 binary cache behind
+# https://nixcache.auth.how (nixbuild.net `caches` setting, passed per SSH
+# session — nothing is stored account-wide). After a run, `nixos-rebuild` on
+# the machine is a download.
+#
+# One-time setup in the Crow UI for this repo (owner):
+#   1. enable the repo (manual runs never fire before that),
+#   2. repo secrets used below:
+#        nixbuildnet_token    nixbuild.net token (SSH user `authtoken`)
+#        cache_signing_key    nix secret key for nixcache.auth.how-1
+#                             (`nix key generate-secret --key-name
+#                             nixcache.auth.how-1`; its public half is the
+#                             trusted-public-keys entry in flake.nix), signs
+#                             the uploaded narinfos
+#        r2_bucket            R2 bucket holding the cache (name only)
+#        r2_endpoint          https://<account>.r2.cloudflarestorage.com
+#        r2_access_key_id     R2 API token access key id (object write)
+#        r2_secret_access_key R2 API token secret
+#        github_read_token    read-only GitHub token for MyConfigSecrets
+#        forgejo_read_token   read token for macbook-m1-alper-firmware
+#      A missing secret resolves to an empty string; the script fails up front
+#      with the list of empty variables.
+#
+# The 60 min default repo timeout is plenty: nothing compiles here, and fully
+# cached dependencies cost nixbuild.net no build time.
+
+when:
+  - event: manual
+
+labels:
+  pool: local
+
+steps:
+  build:
+    image: docker.io/nixos/nix:2.35.4
+    environment:
+      NIXBUILDNET_TOKEN:
+        from_secret: nixbuildnet_token
+      CACHE_SIGNING_KEY:
+        from_secret: cache_signing_key
+      R2_BUCKET:
+        from_secret: r2_bucket
+      R2_ENDPOINT:
+        from_secret: r2_endpoint
+      R2_ACCESS_KEY_ID:
+        from_secret: r2_access_key_id
+      R2_SECRET_ACCESS_KEY:
+        from_secret: r2_secret_access_key
+      GITHUB_READ_TOKEN:
+        from_secret: github_read_token
+      FORGEJO_READ_TOKEN:
+        from_secret: forgejo_read_token
+    commands:
+      - |
+        set -eu
+
+        miss=""
+        for v in NIXBUILDNET_TOKEN CACHE_SIGNING_KEY R2_BUCKET R2_ENDPOINT R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY GITHUB_READ_TOKEN FORGEJO_READ_TOKEN; do
+          [ -n "$(printenv "$v")" ] || miss="$miss $v"
+        done
+        if [ -n "$miss" ]; then
+          echo "ERROR: empty Crow repo secrets:$miss — create them in the Crow UI (see the .crow.yaml header)"
+          exit 1
+        fi
+
+        # nix inside a container has no CAP_SYS_ADMIN, so the chroot sandbox
+        # cannot set up its bind mounts. Nothing here depends on sandboxing:
+        # evaluation runs locally and every realisation happens on nixbuild.net.
+        export NIX_CONFIG="experimental-features = nix-command flakes
+        sandbox = false"
+
+        # The private flake inputs must be fetched for REAL: a stub override
+        # changes the input's narHash (and with it every output's store path),
+        # so the machines would never substitute what this job built. nix
+        # shells out to git for git+ssh inputs, so HTTPS insteadOf rewrites
+        # pick up the tokens.
+        git config --global url."https://x-access-token:$GITHUB_READ_TOKEN@github.com/".insteadOf "ssh://git@github.com/"
+        git config --global url."https://Alper:$FORGEJO_READ_TOKEN@git.auth.how/".insteadOf "ssh://forgejo@git.alper-celik.dev/"
+
+        # nixbuild.net SSH config: token auth as user `authtoken` (same shape
+        # as MyServers deploy.py) plus the per-session cache settings, so the
+        # S3 credentials and the signing key never live on nixbuild.net.
+        mkdir -p ~/.ssh
+        cat > ~/.ssh/known_hosts <<'EOF'
+        eu.nixbuild.net ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPIQCZc54poJ8vqawd8TraNryQeJnvH1eLpIDgbiqymM
+        EOF
+
+        # The signing key rides inside the caches URL query string; base64 has
+        # + / =, which must be percent-encoded (a raw + decodes as a space on
+        # the far side).
+        enc=""
+        while IFS= read -r c; do
+          case "$c" in
+            '+') enc="$enc%2B" ;;
+            '/') enc="$enc%2F" ;;
+            '=') enc="$enc%3D" ;;
+            *) enc="$enc$c" ;;
+          esac
+        done <<EOF
+        $(printf '%s' "$CACHE_SIGNING_KEY" | fold -w1)
+        EOF
+
+        cat > ~/.ssh/config <<EOF
+        Host eu.nixbuild.net
+          HostName eu.nixbuild.net
+          User authtoken
+          PreferredAuthentications none
+          PubkeyAcceptedKeyTypes ssh-ed25519
+          StrictHostKeyChecking yes
+          UserKnownHostsFile $HOME/.ssh/known_hosts
+          ControlPath none
+          ServerAliveInterval 60
+          IPQoS throughput
+          SetEnv token=$NIXBUILDNET_TOKEN
+          SendEnv NIXBUILDNET_TOKEN
+          SetEnv NIXBUILDNET_CACHES=s3://$R2_BUCKET?region=auto&addressing-style=path&endpoint=$R2_ENDPOINT&secret-key=$enc
+          SetEnv NIXBUILDNET_ACCESS_TOKENS=s3://$R2_BUCKET=$R2_ACCESS_KEY_ID:$R2_SECRET_ACCESS_KEY
+        EOF
+        chmod 600 ~/.ssh/config ~/.ssh/known_hosts
+
+        # Evaluate locally, realise on nixbuild.net. The closure stays in the
+        # nixbuild store and is uploaded to R2 from there; nothing is copied
+        # back into this container.
+        nix build --no-link --print-out-paths \
+          --eval-store auto --store ssh-ng://eu.nixbuild.net \
+          .#nixosConfigurations.macbook-m1-alper.config.system.build.toplevel \
+          .#nixosConfigurations.steamdeck.config.system.build.toplevel \
+          | tee out-paths.txt
+
+        # End-to-end check: nixbuild fails the build when a cache upload
+        # fails, so a green build should already mean the narinfos are
+        # readable from the public cache URL the machines substitute from.
+        while IFS= read -r out; do
+          hash=$(basename "$out" | cut -d- -f1)
+          curl -fsS "https://nixcache.auth.how/$hash.narinfo" > /dev/null
+          echo "cache serves $hash.narinfo"
+        done < out-paths.txt
