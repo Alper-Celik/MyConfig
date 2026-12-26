@@ -1,6 +1,8 @@
 # Crow CI — prebuild MyConfig's NixOS closures into the binary cache.
 #
-# Hand trigger only ("Run pipeline" in the Crow UI). This runner builds
+# Runs on hand trigger ("Run pipeline" in the Crow UI) AND on pull requests
+# targeting main (the weekly MyConfig update PR; fork PRs stay gated by the
+# repo's require_approval=forks). This runner builds
 # NOTHING: evaluation happens in the step container, the derivations are
 # realised on nixbuild.net (aarch64-linux and x86_64-linux), and nixbuild.net
 # uploads each build's closure straight to the public R2 binary cache behind
@@ -33,6 +35,12 @@
 
 when:
   - event: manual
+  # Pull-request builds: every PR to main gets the same closure build so a
+  # dependency bump cannot merge red. The repo secrets used by the steps below
+  # must list the `pull_request` event (Crow repo settings -> Secrets), and
+  # fork PRs wait for maintainer approval unless the PR ref is always-approved.
+  - event: pull_request
+    branch: main
 
 labels:
   pool: local

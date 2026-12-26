@@ -26,6 +26,10 @@
     "unifiedTaskbar": {
       "repo": "https://github.com/jslandau/dms-unified-taskbar",
       "commit": "76a7da58395fc6fa71141bae29f2a85e5475f16a"
+    },
+    "wallpaperCarousel": {
+      "repo": "https://github.com/motor-dev/wallpaperCarousel",
+      "commit": "319ee2fb0f851a8efe35870470d5f193669a042d"
     }
   }
 }
