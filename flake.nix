@@ -391,6 +391,7 @@
                 "nixos-apple-silicon.cachix.org-1:8psDu5SA5dAD7qA0zMy5UT292TxeEPzIz8VVEr2Js20="
                 "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
                 "vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc="
+                "nixcache.auth.how-1:EgPvrbLz8fvC+Rzff0ESjn7ZJ0SARmBSG+68ao2lVtM="
               ];
             };
 
