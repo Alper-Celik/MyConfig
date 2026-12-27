@@ -198,53 +198,8 @@ keybinds preset="default" secondary="Super" {
     shared_except "locked" {
         bind "Ctrl g" { SwitchToMode "Locked"; }
         // bind "Ctrl q" { Quit; }
-        bind "Alt f" { ToggleFloatingPanes; }
-        bind "Alt n" { NewPane; }
-        bind "Alt Shift t" { NewTab; }
-        bind "Alt Shift h" "Alt Shift k" "Alt Shift Left" "Alt Shift Up" "Alt Shift i" "Alt Shift ı" { GoToPreviousTab; }
-        bind "Alt Shift l" "Alt Shift j" "Alt Shift Right" "Alt Shift Down" "Alt Shift o" { GoToNextTab; }
-        bind "Alt Left" {
-            MessagePlugin "vim_zellij_navigator" {
-                name "move_focus";
-                payload "left";
-
-                move_mod "alt";
-                use_arrow_keys "true";
-            }
-        }
-        bind "Alt Right" {
-            MessagePlugin "vim_zellij_navigator" {
-                name "move_focus";
-                payload "right";
-
-                move_mod "alt";
-                use_arrow_keys "true";
-            }
-        }
-        bind "Alt Down" {
-            MessagePlugin "vim_zellij_navigator" {
-                name "move_focus";
-                payload "down";
-
-                move_mod "alt";
-                use_arrow_keys "true";
-            }
-        }
-        bind "Alt Up" {
-            MessagePlugin "vim_zellij_navigator" {
-                name "move_focus";
-                payload "up";
-
-                move_mod "alt";
-                use_arrow_keys "true";
-            }
-        }
-        bind "Alt =" "Alt +" { Resize "Increase"; }
-        bind "Alt -" { Resize "Decrease"; }
-        bind "Alt [" { PreviousSwapLayout; }
-        bind "Alt ]" { NextSwapLayout; }
-        bind "Alt p" { TogglePaneInGroup; }
-        bind "Alt Shift p" { ToggleGroupMarking; }
+        // No Alt+... binds here (and none in the default preset): Alt keys go
+        // straight to the focused pane.
     }
     shared_except "normal" "locked" {
         bind "Enter" "Esc" { SwitchToMode "Normal"; }
@@ -297,7 +252,6 @@ plugins {
     configuration location="zellij:configuration"
     plugin-manager location="zellij:plugin-manager"
     about location="zellij:about"
-    vim_zellij_navigator location="file:/home/alper/.local/share/zellij/plugins/vim-zellij-navigator.wasm"
 }
 
 // Plugins to load in the background when a new session starts
