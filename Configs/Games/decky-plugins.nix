@@ -8,9 +8,9 @@
   };
   "SteamGridDB" = {
     dir = "decky-steamgriddb";
-    version = "1.8.1";
-    url = "https://cdn.tzatzikiweeb.moe/file/steam-deck-homebrew/versions/e84f5b1f111af8862b06218479491fbf61036e1bfd9f16f93f9901e9b9ebc5e0.zip";
-    hash = "sha256-6E9bHxEa+IYrBiGEeUkfv2EDbhv9nxb5P5kB6bnrxeA=";
+    version = "1.9.0";
+    url = "https://cdn.tzatzikiweeb.moe/file/steam-deck-homebrew/versions/47f97308170fd28a0709875823b5c6ceade1ee6bbc4afb7b5d8cd2e9ed0c3dc1.zip";
+    hash = "sha256-R/lzCBcP0ooHCYdYI7XGzq3h7mu8Svt7XYzS6e0MPcE=";
   };
   "Quick Launch" = {
     dir = "SDH-QuickLaunch";
@@ -26,9 +26,9 @@
   };
   "PlayTime" = {
     dir = "SDH-PlayTime";
-    version = "3.2.5";
-    url = "https://cdn.tzatzikiweeb.moe/file/steam-deck-homebrew/versions/10fc3beea48991c77cb02867e919b618d4cd6d5e9c6a6d0ccd5266c13214039f.zip";
-    hash = "sha256-EPw77qSJkcd8sChn6Rm2GNTNbV6cam0MzVJmwTIUA58=";
+    version = "3.3.2";
+    url = "https://cdn.tzatzikiweeb.moe/file/steam-deck-homebrew/versions/724def939c103b37bf66955fe77926e8c2d4810bdeeb6f983d8c8b56296cc749.zip";
+    hash = "sha256-ck3vk5wQOze/ZpVf53km6MLUgQve62+YPYyLVilsx0k=";
   };
   "ProtonDB Badges" = {
     dir = "protondb-decky";
@@ -38,9 +38,9 @@
   };
   "TabMaster" = {
     dir = "TabMaster";
-    version = "2.15.1";
-    url = "https://cdn.tzatzikiweeb.moe/file/steam-deck-homebrew/versions/e08333859a32b0c177b8e9a7959c5eeeafe38f946578f7f1d161c721f0e05da5.zip";
-    hash = "sha256-4IMzhZoysMF3uOmnlZxe7q/jj5RlePfx0WHHIfDgXaU=";
+    version = "3.1.1";
+    url = "https://cdn.tzatzikiweeb.moe/file/steam-deck-homebrew/versions/cbbea485a2cf74f96980146fdb5d1266de9fe773316bdb0328be043120748dfd.zip";
+    hash = "sha256-y76khaLPdPlpgBRv210SZt6f53Mxa9sDKL4EMSB0jf0=";
   };
   "PlayCount" = {
     dir = "playcount-decky";

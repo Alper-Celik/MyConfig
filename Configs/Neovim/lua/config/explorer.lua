@@ -8,8 +8,7 @@ local M = {}
 local SOURCE = "filesystem"
 
 ---The neo-tree window currently showing at `position`, if any. neo-tree marks
----every tree buffer with `neo_tree_position` (set in its renderer), and
----`is_explorer` in plugins/neolij.lua keys off the same filetype.
+---every tree buffer with `neo_tree_position` (set in its renderer).
 ---@param position "left"|"float"
 ---@return integer? winid
 local function window_at(position)

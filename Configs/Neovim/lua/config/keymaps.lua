@@ -13,7 +13,7 @@ vim.keymap.set({ "n", "i", "v" }, "<C-Down>", "<A-Down>", { remap = true, desc =
 
 -- Nvim's default <C-L> (clear hlsearch + multicursors) is the same keycode as
 -- <C-l>, so LazyVim's "<C-w>l" (Go to Right Window) replaced it. Window nav
--- lives on <C-h/j/k> and Alt+arrows, so give <C-l> its default back: same rhs as
+-- lives on <C-h/j/k>, so give <C-l> its default back: same rhs as
 -- |CTRL-L-default|, which also clears the multicursors.
 local c_l_default = "<Cmd>nohlsearch<Bar>diffupdate<Bar>"
   .. "call nvim_buf_clear_namespace(0, nvim_create_namespace('nvim.multicursor'), 0, -1)"
