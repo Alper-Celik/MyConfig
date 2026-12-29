@@ -23,7 +23,6 @@
       fladder
 
       feishin
-      puddletag
       kid3
       kdePackages.kasts
       easyeffects
