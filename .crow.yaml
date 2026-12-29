@@ -65,7 +65,7 @@ steps:
         from_secret: read_key
     commands:
       - |
-        set -eu
+        set -euo pipefail
 
         miss=""
         for v in NIXBUILDNET_TOKEN CACHE_SIGNING_KEY R2_BUCKET R2_ENDPOINT R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY READ_KEY; do
@@ -167,10 +167,16 @@ steps:
             --to "s3://$R2_BUCKET?region=auto&endpoint=$R2_ENDPOINT" \
             "$init_path"
 
+        # The metadata landed in the bucket; check the PUBLIC read path now,
+        # before spending build minutes on nixbuild.net. A 404 here means the
+        # R2 bucket's public access / custom-domain binding, not the build.
+        curl -fsS "https://nixcache.auth.how/nix-cache-info" > /dev/null
+
         # Evaluate locally, realise on nixbuild.net. The closure stays in the
         # nixbuild store and is uploaded to R2 from there; nothing is copied
-        # back into this container.
-        nix build --no-link --print-out-paths \
+        # back into this container. -L makes nixbuild.net replay the log of a
+        # failing derivation (it only prints "Cached build failure" otherwise).
+        nix build -L --no-link --print-out-paths \
           --eval-store auto --store ssh-ng://eu.nixbuild.net \
           .#nixosConfigurations.macbook-m1-alper.config.system.build.toplevel \
           .#nixosConfigurations.steamdeck.config.system.build.toplevel \
