@@ -62,8 +62,7 @@
       # jetbrains.clion
       # jetbrains.pycharm
 
-      # libresprite
-      (my-lib.markBigParallel aseprite)
+      libresprite
       ## editors
       kate
       obsidian
