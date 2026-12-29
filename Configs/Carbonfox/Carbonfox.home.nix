@@ -13,32 +13,7 @@ let
     name = "adw-gtk3-dark";
   };
 
-  # Pywalfox consumes ~/.cache/wal/colors.json. Keep the same role mapping as
-  # DMS's built-in pywalfox template, but render it from the semantic Carbonfox
-  # palette instead of matugen.
   inherit (cf) dark light;
-  pywalfoxColors = {
-    wallpaper = "";
-    alpha = "100";
-    colors = {
-      color0 = dark.background;
-      color1 = light.surfaceContainerHighest;
-      color2 = light.surfaceContainerLowest;
-      color3 = light.primary;
-      color4 = dark.tertiaryFixed;
-      color5 = light.secondary;
-      color6 = dark.onTertiaryFixed;
-      color7 = light.surfaceDim;
-      color8 = light.secondaryText;
-      color9 = dark.errorContainer;
-      color10 = dark.primary;
-      color11 = dark.onErrorContainer;
-      color12 = dark.onPrimaryFixedVariant;
-      color13 = dark.secondary;
-      color14 = dark.inversePrimary;
-      color15 = dark.surfaceText;
-    };
-  };
 in
 {
   # GTK: Carbonfox semantic named colours over adw-gtk3 (not Stylix base16).
@@ -87,16 +62,5 @@ in
     # Carbonfox CSS (both dark and light) instead of DMS matugen output.
     "Projects/MyNotes/.obsidian/snippets/dms-matugen.css".text = cf.obsidianCss;
     "Notes/.obsidian/snippets/dms-matugen.css".text = cf.obsidianCss;
-
-    ".cache/wal/colors.json".source = jsonFormat.generate "wal-colors.json" pywalfoxColors;
   };
-
-  # Push the static palette to a running Pywalfox extension on activation when
-  # available; failure (no Firefox/extension) is harmless.
-  home.activation.pywalfoxUpdate = lib.hm.dag.entryAfter [ "writeBoundary" "linkGeneration" ] ''
-    if [ -x "${pkgs.pywalfox-native}/bin/pywalfox" ]; then
-      ${pkgs.coreutils}/bin/timeout 2 "${pkgs.pywalfox-native}/bin/pywalfox" dark >/dev/null 2>&1 || true
-      ${pkgs.coreutils}/bin/timeout 2 "${pkgs.pywalfox-native}/bin/pywalfox" update >/dev/null 2>&1 || true
-    fi
-  '';
 }
