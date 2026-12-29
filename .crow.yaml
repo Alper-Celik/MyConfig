@@ -177,10 +177,11 @@ steps:
         # nixbuild store and is uploaded to R2 from there; nothing is copied
         # back into this container. -L makes nixbuild.net replay the log of a
         # failing derivation (it only prints "Cached build failure" otherwise).
-        # --keep-going builds everything the failure doesn't depend on, so one
-        # broken package doesn't hide the rest of the closure; it still exits
-        # non-zero when anything failed, so the pipeline stays red.
-        nix build -L --keep-going --no-link --print-out-paths \
+        # Don't add --keep-going here: the target is a remote store
+        # (ssh-ng://eu.nixbuild.net), and nixbuild.net does not propagate
+        # build-time options to the remote side — it aborts all in-flight
+        # builds on the first failure regardless, so the flag is a no-op.
+        nix build -L --no-link --print-out-paths \
           --eval-store auto --store ssh-ng://eu.nixbuild.net \
           .#nixosConfigurations.macbook-m1-alper.config.system.build.toplevel \
           .#nixosConfigurations.steamdeck.config.system.build.toplevel \
