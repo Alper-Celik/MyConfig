@@ -6,7 +6,8 @@
 # NOTHING: evaluation happens in the step container, the derivations are
 # realised on nixbuild.net (aarch64-linux and x86_64-linux), and nixbuild.net
 # uploads each build's closure straight to the public R2 binary cache behind
-# https://nixcache.auth.how (nixbuild.net `caches` setting, passed per SSH
+# https://nixcache.auth.how/nixcache (bucket key prefix `nixcache/`; nixbuild.net
+# `caches` setting, passed per SSH
 # session — nothing is stored account-wide). After a run, `nixos-rebuild` on
 # the machine is a download.
 #
@@ -170,7 +171,7 @@ steps:
         # The metadata landed in the bucket; check the PUBLIC read path now,
         # before spending build minutes on nixbuild.net. A 404 here means the
         # R2 bucket's public access / custom-domain binding, not the build.
-        curl -fsS "https://nixcache.auth.how/nix-cache-info" > /dev/null
+        curl -fsS "https://nixcache.auth.how/nixcache/nix-cache-info" > /dev/null
 
         # Evaluate locally, realise on nixbuild.net. The closure stays in the
         # nixbuild store and is uploaded to R2 from there; nothing is copied
@@ -185,9 +186,9 @@ steps:
         # End-to-end check: nixbuild fails the build when a cache upload
         # fails, so a green build should already mean the narinfos are
         # readable from the public cache URL the machines substitute from.
-        curl -fsS "https://nixcache.auth.how/nix-cache-info" > /dev/null
+        curl -fsS "https://nixcache.auth.how/nixcache/nix-cache-info" > /dev/null
         while IFS= read -r out; do
           hash=$(basename "$out" | cut -d- -f1)
-          curl -fsS "https://nixcache.auth.how/$hash.narinfo" > /dev/null
+          curl -fsS "https://nixcache.auth.how/nixcache/$hash.narinfo" > /dev/null
           echo "cache serves $hash.narinfo"
         done < out-paths.txt
