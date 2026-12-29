@@ -11,11 +11,15 @@ window-rule {
     }
 }
 
-// Open the Firefox picture-in-picture player as floating by default.
+// Float KeePassXC dialogs (unlock, browser/passkey access prompts) instead of tiling them.
 window-rule {
     match title="^Unlock Database - KeePassXC$"
-    match title="^KeePassXC -  Access Request$"
+    match title="^KeePassXC -  ?Access Request$"
     match title="^KeePassXC - Browser Access Request$"
+    match title="^KeePassXC - Passkey credentials$"
+    match title="^KeePassXC - Update passkey$"
+    match title="^KeePassXC - New key association request$"
+    match title="^KeePassXC - Select Database$"
     open-floating true
 }
 
