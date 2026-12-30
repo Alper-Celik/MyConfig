@@ -10,13 +10,16 @@ set -eu
 
 script_dir=$(dirname "$(readlink -f "$0")")
 
+# secrets for the sandboxed omp: ~/.omp/agent/.env is a sops-nix template
+# whose symlink chain lands outside the firejail whitelists, so omp cannot read
+# it inside the jail — source it here on the host and pass the vars through the
+# environment instead (Configs/Omp/Omp.home.nix template).
+. "${HOME:-/home/alper}/.omp/agent/.env"
 # gh / GitHub auth for both the native github tool and shell `gh`: sandbox.profile does not
-# whitelist ~/.config/gh, so the CLI cannot read its own credential store inside the jail —
-# the sops-rendered PAT is passed by env instead (Configs/Omp/Omp.home.nix template).
+# whitelist ~/.config/gh, so the CLI cannot read its own credential store inside the jail.
 # gh spawns (native tool) inherit process.env, so this covers both paths.
-. "${HOME:-/home/alper}/.omp/agent/omp-secrets.env"
 GH_TOKEN=$GITHUB_TOKEN
-export GH_TOKEN
+export GH_TOKEN OPENROUTER_API_KEY HERMES_API_KEY
 
 # git identity for agent-authored commits: ~/.gitconfig is not visible inside the jail either,
 # so point git at the repo-managed identity (email = the GitHub account address for the PAT above).

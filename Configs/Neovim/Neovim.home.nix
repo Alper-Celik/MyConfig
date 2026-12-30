@@ -50,7 +50,7 @@ let
     buildifier
     starpls
     kdePackages.qtdeclarative
-    cmake-language-server
+    # cmake-language-server
     beancount
     beanquery
     beanprice

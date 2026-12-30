@@ -29,11 +29,13 @@ in
       omp-github-token.key = "omp/github_mcp_authorization";
       omp-hermes-mcp-ssh-key.key = "omp/hermes_mcp_ssh_private_key";
     };
-    # every omp-* secret rendered into one env file — the only secret-bearing
-    # file the sandbox sees (whitelisted in sandbox.profile); secret name →
-    # env var: omp-openrouter-api-key → OPENROUTER_API_KEY
+    # every omp-* secret rendered into ~/.omp/agent/.env (eagerly loaded by
+    # omp before provider lookup); secret name → env var:
+    # omp-openrouter-api-key → OPENROUTER_API_KEY. The raw secrets stay outside
+    # the jail; omp-sandboxed sources this file on the host and exports the
+    # needed vars into the sandboxed process.
     templates.omp-secrets = {
-      path = "${config.home.homeDirectory}/.omp/agent/omp-secrets.env";
+      path = "${config.home.homeDirectory}/.omp/agent/.env";
       mode = "0400";
       content = lib.concatStrings (
         lib.mapAttrsToList (
@@ -70,15 +72,18 @@ in
   home.file.".omp/agent/extensions/dart-fence-alias.ts".source = ./extensions/dart-fence-alias.ts;
   home.file.".omp/agent/extensions/discuss.ts".source = ./extensions/discuss.ts;
 
-  # prints one key from the env template above (models.yml `!script` hooks);
-  # no literal secrets in it
+  # prints one key from the env template above; works both from the host
+  # (sources ~/.omp/agent/.env) and inside the sandbox (var exported by
+  # omp-sandboxed, env file hidden by firejail). no literal secrets in it
   home.file.".omp/agent/omp-secrets.sh" = {
     text = ''
       #!/bin/sh
       # usage: omp-secrets.sh <ENV_VAR>
       set -eu
-      . "$HOME/.omp/agent/omp-secrets.env"
-      eval "printf '%s' \"\$\{''${1}\}\""
+      if [ -r "$HOME/.omp/agent/.env" ]; then
+        . "$HOME/.omp/agent/.env"
+      fi
+      eval "printf '%s' \"\$$1\""
     '';
     executable = true;
   };

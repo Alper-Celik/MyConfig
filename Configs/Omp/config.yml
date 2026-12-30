@@ -1,8 +1,8 @@
 setupVersion: 3
 modelRoles:
   web: web/exa
-  smol: opencode-go/deepseek-v4.1-flash:auto
-  default: opencode-go/deepseek-v4.1-flash
+  smol: openrouter/deepseek/deepseek-v4.1-flash-1214:auto
+  default: openrouter/deepseek/deepseek-v4.1-flash-1214
 defaultThinkingLevel: auto
 bash:
   enabled: true
@@ -22,10 +22,20 @@ tui:
 terminal:
   showProgress: false
 display:
-  showTokenUsage: true
   cacheMissMarker: true
-  showTurnTime: true
   subagentLivePreview: true
+  usage:
+    items:
+      - turn.time
+      - turn.tokens
+      - turn.cost
+      - request.stamp
+      - request.input
+      - request.output
+      - request.cache
+      - request.ttft
+      - request.rate
+      - request.delta
 task:
   showResolvedModelBadge: true
   eager: preferred
@@ -86,7 +96,7 @@ startup:
 exa:
   enabled: true
 secrets:
-  enabled: true
+  enabled: on
 hideThinkingBlock: false
 autolearn:
   enabled: true
@@ -118,7 +128,6 @@ cycleOrder:
 retry:
   fallbackChains:
     default:
-      - opencode-go/deepseek-v4.1-flash
       - openrouter/z-ai/glm-5.3-flash
   waitForUsageReset: false
 spelling:

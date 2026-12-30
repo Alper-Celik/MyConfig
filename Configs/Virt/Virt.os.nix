@@ -38,7 +38,8 @@
   boot.binfmt.preferStaticEmulators = true;
   boot.binfmt.emulatedSystems =
     if system == "x86_64-linux" then
-      [ "aarch64-linux" ]
+      # [ "aarch64-linux" ]
+      [ ]
     else if system == "aarch64-linux" then
       [ ]
     else

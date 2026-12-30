@@ -13,7 +13,7 @@ let
 in
 {
   home.packages = with pkgs; [
-    (pkgs.python3.withPackages (p: [ p.pyside6 ]))
+    # (pkgs.python3.withPackages (p: [ p.pyside6 ]))
     fzf
     ripgrep
     bat

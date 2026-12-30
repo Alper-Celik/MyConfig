@@ -21,7 +21,7 @@
     "quickCapture": {
       "repo": "https://github.com/hthienloc/dms-plugins",
       "path": "quickCapture",
-      "commit": "3575e11e9ba494548b901c11b999a1f3f5718996"
+      "commit": "a5bcc5ab52cda12d728a009af80cbfdfb20c7bca"
     },
     "unifiedTaskbar": {
       "repo": "https://github.com/jslandau/dms-unified-taskbar",

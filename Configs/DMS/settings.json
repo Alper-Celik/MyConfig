@@ -1375,5 +1375,6 @@
   "runUserMatugenTemplates": false,
   "motionDuration": 1,
   "controlCenterColumns": 8,
-  "closeOverviewOnWindowFocus": false
+  "closeOverviewOnWindowFocus": false,
+  "audioShowStreamDevices": true
 }

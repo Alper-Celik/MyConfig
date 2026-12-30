@@ -81,10 +81,8 @@ whitelist  ${HOME}/.local/share/direnv/allow
 whitelist  ${HOME}/.local/share/NuGet
 whitelist  ${HOME}/.omp
 whitelist  ${HOME}/MyConfig
-# omp's sops .env template (Configs/Omp/Omp.home.nix): a symlink into the
-# $XDG_RUNTIME_DIR sops tmpfs — whitelisting it bind-mounts the resolved
-# real file in, raw secrets stay outside the jail.
-whitelist  ${HOME}/.omp/agent/omp-secrets.env
+# omp's sops secrets (~/.omp/agent/.env) stay outside the jail: omp-sandboxed
+# sources the template on the host and exports the needed vars into the jail.
 whitelist  ${HOME}/.omp/agent/ssh/hermes-mcp
 
 # === Android SDK, AVDs and the emulator ===
