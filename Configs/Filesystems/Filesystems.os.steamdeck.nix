@@ -18,7 +18,7 @@
           animations = true;
           backend = "drm";
         };
-        keyboard.layout = "trq";
+        keyboard.layout = "numpad";
         textarea.obscured = true;
       };
     };
