@@ -53,4 +53,5 @@ require("lazy").setup({
 })
 
 require("config.beancount")
+require("config.xonsh")
 require("config.telescope-fused")
