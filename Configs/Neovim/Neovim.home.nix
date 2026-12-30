@@ -5,6 +5,7 @@
   pkgs-stable,
   neovim-nightly,
   my-lib,
+  my-pkgs,
   specialArgs,
   ...
 }:
@@ -54,6 +55,10 @@ let
     beanquery
     beanprice
     fava
+
+    python3 # interpreter reported to xonsh-lsp's ty backend
+    ty # Python type checker behind xonsh-lsp's Python support
+    my-pkgs.xonsh-lsp
 
     lazygit
     delta # git-delta diff pager
