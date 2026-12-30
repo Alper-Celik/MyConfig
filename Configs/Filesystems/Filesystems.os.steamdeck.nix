@@ -22,6 +22,29 @@
         textarea.obscured = true;
       };
     };
+
+    # unl0kr-agent checks for /dev/dri/card* as soon as systemd asks for a
+    # passphrase, but amdgpu only creates that node ~0.5s into the boot. The
+    # upstream unit has no Restart=, so the default start burst (5 starts in
+    # 10s) is already exhausted after ~100ms, the start limit kills the agent
+    # and its path watcher, and the unlock prompt falls back to the text
+    # console. Retry once a second until the DRM node exists instead.
+    systemd.services."unl0kr-agent" = {
+      unitConfig.StartLimitIntervalSec = 0;
+      serviceConfig = {
+        Restart = "on-failure";
+        RestartSec = 1;
+      };
+    };
+
+    # systemd's default console agent (systemd-ask-password-console) answers
+    # the same ask-password request and prompts on /dev/tty1 via fbcon,
+    # drawing over unl0kr's DRM output on the shared display. unl0kr-agent
+    # already answers every request, so suppress the console agent in initrd.
+    systemd.suppressedUnits = [
+      "systemd-ask-password-console.path"
+      "systemd-ask-password-console.service"
+    ];
   };
 
   fileSystems."/" = {
